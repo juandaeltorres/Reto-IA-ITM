@@ -1,0 +1,46 @@
+# 05 · Hoja de ruta
+> La edita quien dirige la fase (columna "Dirige"). Los minutos de la tabla son solo una referencia para 4 horas (220 de trabajo + 20 de colchón). **En la Fase 1 se reemplazan por el plan real** de la sección "Plan de tiempos".
+
+| Fase | Dirige | Min | Modo | Persona A | Persona B | Entregable | Criterio de salida | Estado |
+|---|---|---|---|---|---|---|---|---|
+| F1 Análisis y ruta | A | 25 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | pendiente |
+| F2 Diseño | B | 20 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | pendiente |
+| F3 Construcción | A | 90 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
+| F4 Integración | B | 20 | UN SOLO PC (B integra; A no modifica archivos del proyecto) | prueba en su pantalla y anota los errores en su archivo de coordinación | une los módulos | flujo principal de punta a punta | la demo básica corre y los datos sobreviven a recargar | pendiente |
+| F5 Verificación y pulido | A | 40 | PARALELO | pruebas de lógica y datos; corrige lo suyo | pruebas de UI y errores de entrada; corrige lo suyo | lista de pruebas pasadas; `/ejemplo` completos | los 3 ejemplos registrados y errores comunes cubiertos | pendiente |
+| F6 Marca, entrega y demo | B | 25 | PARALELO | `README.md` y `EJEMPLOS_IA.md`; presenta datos y lógica en la demo | `06-MARCA.md` aplicada; presenta flujo e interfaz en la demo | entregable final | repositorio listo, demo ensayada | pendiente |
+
+## Plan de tiempos (se llena en la F1)
+- Hora real de inicio: [..]  ·  Hora de cierre del evento: [..]  ·  Minutos totales: [..]
+- Reglas: dejar 20 min de colchón; los últimos 30 min son solo para la demo y la entrega (sin funciones nuevas); la F3 es la fase más larga; si el reto es más complejo, se recortan requisitos S y C antes que tiempo de verificación (F5).
+
+| Fase | Inicio | Fin | Min | Notas |
+|---|---|---|---|---|
+| F1 | | | | |
+| F2 | | | | |
+| F3 | | | | |
+| F4 | | | | |
+| F5 | | | | |
+| F6 | | | | |
+| Colchón | | | | |
+
+Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué recortar y lo registra en `04-DECISIONES.md`.
+
+## Órdenes de la fase actual (las escribe quien dirige)
+- **Fase:** [..]  ·  **Modo:** [PARALELO / UN SOLO PC (conduce X)]
+- **Persona A:** [tarea · archivos · entregable · cómo se verifica]
+- **Persona B:** [tarea · archivos · entregable · cómo se verifica]
+
+## Control de uso (se llena al cierre de cada fase)
+| Cierre de | Uso de sesión A (%) | Uso de sesión B (%) | Decisión |
+|---|---|---|---|
+| F1 | | | |
+| F2 | | | |
+| F3 | | | |
+| F4 | | | |
+| F5 | | | |
+
+Regla: si una persona lleva 20 puntos o más que la otra, la tarea más pesada de la fase siguiente (construir o depurar interfaz) va a quien tenga menos. El reinicio gratis de Fable se usa solo cerca del tope. Fable y Opus, solo en tareas difíciles.
+
+## Bitácora de cierres
+- [fecha y hora] F? cerrada. Notas: [..]

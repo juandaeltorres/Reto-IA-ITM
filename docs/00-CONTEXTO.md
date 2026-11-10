@@ -1,0 +1,21 @@
+# 00 · Contexto del proyecto
+> Lo llena la Persona A en la Fase 1. Se edita solo si cambia el contexto. Léelo únicamente si aparece en la lista de cambios.
+
+## Evento
+- Prompt & Solve: Reto de IA ITM + SoftServe. 11-nov-2026, 8 am a 12 m (4 horas).
+- Entregables: app ejecutable, instrucciones breves de puesta en marcha, 3 ejemplos cortos de trabajo con IA.
+- La app muestra un flujo principal completo y conserva los datos al recargar.
+- Permitido: datos de ejemplo, almacenamiento local, plantillas preparadas, cualquier herramienta de IA. Integraciones externas e IA dentro de la app son opcionales.
+- Se evalúa: demostración funcional 20 %, verificación y depuración 20 %, resolución del problema 15 %, UX y acabado 15 %, descomposición de tareas 15 %, gestión del contexto 15 %.
+
+## Reto
+- Texto del reto (pegado tal cual): [pegar]
+- Reto elegido: [..]
+- Restricciones o datos entregados por la organización: [..]
+
+## Equipo y herramientas
+- Persona A: Juan David. Persona B: Sara.
+- Claude Code + GitHub + VS Code. Stack: HTML, CSS y JS puro + localStorage.
+
+## Supuestos y glosario
+- [términos del dominio y supuestos que tomamos]

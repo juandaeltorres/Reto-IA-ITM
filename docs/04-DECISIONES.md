@@ -1,0 +1,11 @@
+# 04 · Registro de decisiones
+> Agrega filas al final y haz `/guardar` enseguida. Nunca borres filas: si algo cambia, agrega una decisión nueva que reemplace la anterior.
+
+| ID | Fecha y hora | Decisión | Alternativas | Motivo | Quién |
+|---|---|---|---|---|---|
+| D-001 | preparación | Stack: HTML + CSS + JS puro | frameworks, backend | simplicidad y cero instalación | A y B |
+| D-002 | preparación | Persistencia con localStorage | archivos, base de datos | lo permiten las reglas y es lo más simple | A y B |
+| D-003 | preparación | Una sola rama `main`, con `pull --rebase` y archivos por dueño | ramas por persona | en 4 horas, las ramas separadas generan más conflictos que beneficios | A y B |
+| D-004 | preparación | Un solo `/director` por fase (quien dirige) y la otra persona usa `/sincro` | que ambos ejecuten `/director` | duplica el gasto de uso sin aportar | A y B |
+| D-005 | preparación | Control de uso de sesión al cierre de cada fase; lo pesado va a quien tenga más margen | reparto fijo | el gasto depende del reto y es impredecible | A y B |
+| D-006 | preparación | Documento 01 (alcance) a Persona B; en F1 trabajan en paralelo por documentos | todo en A | reparto más equitativo de responsabilidad | A y B |
