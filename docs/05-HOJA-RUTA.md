@@ -3,26 +3,27 @@
 
 | Fase | Dirige | Min | Modo | Persona A | Persona B | Entregable | Criterio de salida | Estado |
 |---|---|---|---|---|---|---|---|---|
-| F1 Análisis y ruta | A | 25 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | pendiente |
-| F2 Diseño | B | 20 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | pendiente |
-| F3 Construcción | A | 90 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
+| F1 Análisis y ruta | A | 55 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | pendiente |
+| F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | pendiente |
+| F3 Construcción | A | 75 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
 | F4 Integración | B | 20 | UN SOLO PC (B integra; A no modifica archivos del proyecto) | prueba en su pantalla y anota los errores en su archivo de coordinación | une los módulos | flujo principal de punta a punta | la demo básica corre y los datos sobreviven a recargar | pendiente |
-| F5 Verificación y pulido | A | 40 | PARALELO | pruebas de lógica y datos; corrige lo suyo | pruebas de UI y errores de entrada; corrige lo suyo | lista de pruebas pasadas; `/ejemplo` completos | los 3 ejemplos registrados y errores comunes cubiertos | pendiente |
-| F6 Marca, entrega y demo | B | 25 | PARALELO | `README.md` y `EJEMPLOS_IA.md`; presenta datos y lógica en la demo | `06-MARCA.md` aplicada; presenta flujo e interfaz en la demo | entregable final | repositorio listo, demo ensayada | pendiente |
+| F5 Verificación y pulido | A | 30 | PARALELO | pruebas de lógica y datos; corrige lo suyo | pruebas de UI y errores de entrada; corrige lo suyo | lista de pruebas pasadas; `/ejemplo` completos | los 3 ejemplos registrados y errores comunes cubiertos | pendiente |
+| F6 Marca, entrega y demo | B | 15 | PARALELO | `README.md` y `EJEMPLOS_IA.md`; presenta datos y lógica en la demo | `06-MARCA.md` aplicada; presenta flujo e interfaz en la demo | entregable final | repositorio listo, demo ensayada | pendiente |
 
 ## Plan de tiempos (se llena en la F1)
-- Hora real de inicio: [..]  ·  Hora de cierre del evento: [..]  ·  Minutos totales: [..]
+- Hora real de inicio: 08:00  ·  Hora de cierre del evento: 12:00  ·  Minutos totales: 240
+- Se programa hasta las 11:30; de 11:30 a 12:00 es colchón (D-008).
 - Reglas: dejar 20 min de colchón; los últimos 30 min son solo para la demo y la entrega (sin funciones nuevas); la F3 es la fase más larga; si el reto es más complejo, se recortan requisitos S y C antes que tiempo de verificación (F5).
 
 | Fase | Inicio | Fin | Min | Notas |
 |---|---|---|---|---|
-| F1 | | | | |
-| F2 | | | | |
-| F3 | | | | |
-| F4 | | | | |
-| F5 | | | | |
-| F6 | | | | |
-| Colchón | | | | |
+| F1 | 08:00 | 08:55 | 55 | |
+| F2 | 08:55 | 09:10 | 15 | |
+| F3 | 09:10 | 10:25 | 75 | 5 min menos que la propuesta de B |
+| F4 | 10:25 | 10:45 | 20 | |
+| F5 | 10:45 | 11:15 | 30 | 5 min menos que la propuesta de B |
+| F6 | 11:15 | 11:30 | 15 | fin del tiempo para programar |
+| Colchón | 11:30 | 12:00 | 30 | sin funciones nuevas |
 
 Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué recortar y lo registra en `04-DECISIONES.md`.
 
