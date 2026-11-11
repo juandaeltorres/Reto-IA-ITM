@@ -46,7 +46,10 @@ Cuentas listas para probar (los datos de ejemplo ya las tienen):
 Para ver a los dos roles a la vez, abre `index.html` en **dos pestañas**: la sesión es propia de cada pestaña y las listas se actualizan solas cuando la otra pestaña cambia algo.
 
 ### Datos de ejemplo
-Se cargan solos la primera vez (12 reportes ficticios, 4 de ellos con foto, y 2 notificaciones). El Administrador tiene el botón **Restaurar datos de ejemplo**, que borra lo guardado y vuelve a empezar.
+Se cargan solos la primera vez (12 reportes ficticios, 4 de ellos con foto, y 2 notificaciones). El Administrador tiene el botón **Restaurar datos de ejemplo**, que borra lo guardado y vuelve a empezar. Si ya abriste la página antes de esta versión, púlsalo para ver los reportes con foto (mochila azul, llaves, cuaderno y botella).
+
+### Descargar los reportes
+El Administrador tiene el botón **Descargar reportes (Excel)**: baja `reportes-objetos-perdidos.csv` con lo que muestran los filtros (tipo, objeto, categoría, descripción, ubicación, fecha, contacto y estado). Se abre con doble clic en Excel; no incluye las fotos.
 
 ## Validaciones
 Los campos vacíos, nombres o descripciones fuera de rango, fechas futuras, valores fuera de lista, alias de contacto vacío o teléfono inválido muestran un mensaje en rojo junto al campo y no guardan. Si ya tienes un reporte activo parecido, la app pregunta si agregas uno nuevo o modificas el anterior. Todos los datos son ficticios: **no escribas datos personales reales**.
