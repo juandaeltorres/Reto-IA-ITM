@@ -368,3 +368,35 @@ textarea { resize: vertical; min-height: 84px; }
 }
 #btn-descargar-csv { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E"); }
 #btn-restaurar-ejemplos { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23 4v6h-6M1 20v-6h6'/%3E%3Cpath d='M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15'/%3E%3C/svg%3E"); }
+
+/* ===== Pulido final: aspecto más sobrio y ordenado (solo estilos, no cambia el funcionamiento) ===== */
+/* Encabezado: en pantalla ancha, la sesión queda a la derecha y en una sola línea */
+@media (min-width: 800px) {
+  .encabezado { grid-template-columns: auto 1fr auto; padding: 12px 32px; }
+  .encabezado .barra-sesion { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; justify-content: flex-end; }
+}
+/* Inicio de sesión: tarjeta angosta y centrada, con el botón a todo el ancho */
+#pantalla-login { width: 100%; max-width: 420px; margin: 32px auto 0; padding: 28px; box-shadow: var(--sombra-fuerte); border-top: 4px solid var(--color-principal); }
+#pantalla-login .boton { width: 100%; margin-top: 6px; }
+/* Botones: esquinas suaves en vez de píldora y texto que no se parte */
+.boton { border-radius: var(--radio-chico); white-space: nowrap; }
+.boton-secundario:hover { background: var(--color-principal-claro); color: var(--color-principal); }
+/* Títulos de sección desplegable: resaltan al pasar el mouse; el resumen va como etiqueta */
+.desplegable summary { padding: 4px 6px; margin: -4px -6px; border-radius: var(--radio-chico); transition: background 0.15s; }
+.desplegable summary:hover { background: var(--color-principal-claro); }
+.desplegable[open] summary { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--color-borde); border-radius: var(--radio-chico) var(--radio-chico) 0 0; }
+.resumen { font-size: 0.82rem; color: var(--color-suave); opacity: 1; }
+.resumen:empty { display: none; }
+/* Detalle: cada dato en su renglón con una línea suave; subtítulos y acciones separados */
+#detalle > p { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--color-borde); }
+#detalle > p.vacio { border-bottom: none; }
+#detalle h3 { margin: 18px 0 6px; }
+#detalle h3:first-child { margin-top: 0; font-size: 1.3rem; }
+.acciones { margin-top: 14px; }
+.acciones select { width: auto; flex: 1 1 240px; max-width: 460px; }
+.foto-detalle { box-shadow: var(--sombra); border-radius: var(--radio-chico); }
+/* Tarjetas y notificaciones: un poco más de aire */
+.tarjeta { padding: 14px 16px; }
+.notificacion { padding: 12px 16px; }
+/* El título y el lema siempre van juntos, al lado del logo */
+.encabezado h1, .encabezado p { grid-column: 2; }
