@@ -1,6 +1,10 @@
 # Ejemplos de trabajo con IA
 
 ## 1. Tarea delegada
+- **Tarea:** construir el esqueleto visual de Campus Rescue (`index.html` y `css/estilos.css`), sin JavaScript, y después `js/ui.js`.
+- **Instrucción:** formulario con sus campos y un `<p>` de error por campo, filtros con "Limpiar filtros", listas "activos" y "resueltos" separadas, y colores en variables CSS. Pedimos el plan y esperamos aprobación antes de escribir.
+- **Entregó:** la lista de ids propuestos y, ya aprobado, `index.html` y `estilos.css` a 360 px. Después `ui.js` con el flujo completo: validación, pregunta de duplicado (D-011), filtros, detalle y "Marcar devuelto".
+- **Estado:** sin probar con los datos reales todavía; falta `datos.js` y `logica.js` de la Persona A.
 
 ## 2. Resultado refinado o rechazado
 - **Qué no nos convenció:** al definir el modelo de datos (`docs/03`), el agente propuso rechazar automáticamente un reporte duplicado (mismo tipo, nombre, ubicación y fecha entre los activos).
