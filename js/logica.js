@@ -105,8 +105,8 @@ function validarReporte(datos) {
   } else if (d.fecha > hoy()) {
     errores.push("La fecha no puede ser futura.");
   }
-  if (d.contacto.length > 40) {
-    errores.push("El alias de contacto debe tener máximo 40 caracteres.");
+  if (d.contacto.length < 2 || d.contacto.length > 40) {
+    errores.push("El alias de contacto es obligatorio (entre 2 y 40 caracteres).");
   }
   return errores;
 }

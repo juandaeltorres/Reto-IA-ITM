@@ -18,7 +18,7 @@ Estudiantes y personal del campus (reportan y consultan) y un administrador (cus
 
 ## Alcance
 **Dentro (MVP):**
-- Crear reporte (perdido/encontrado) con tipo, nombre del objeto, categoría, descripción, ubicación (sede/zona), fecha, alias de contacto y estado. Descripción y ubicación obligatorias.
+- Crear reporte (perdido/encontrado) con tipo, nombre del objeto, categoría, descripción, ubicación (sede/zona), fecha, alias de contacto y estado. Descripción, ubicación y alias de contacto obligatorios (D-014).
 - Listar, filtrar por categoría, ubicación y tipo, y ver detalle.
 - Marcar como devuelto con fecha de resolución; activos y resueltos separados.
 - localStorage y datos de ejemplo ficticios.
@@ -42,7 +42,7 @@ M = imprescindible, S = si hay tiempo, C = opcional.
 
 ## Requisitos no funcionales
 - RNF-01 Persistencia: los datos siguen ahí al recargar (localStorage).
-- RNF-02 Errores de entrada: campos vacíos, negativos, texto en vez de número y duplicados muestran un mensaje claro y la app no se rompe.
+- RNF-02 Errores de entrada: campos vacíos, negativos y texto en vez de número muestran un mensaje claro y la app no se rompe; un posible duplicado pregunta si se agrega uno nuevo o se modifica el anterior (D-011).
 - RNF-03 Se abre con doble clic en `index.html`, sin instalar nada.
 - RNF-04 Legible en pantalla de portátil.
 

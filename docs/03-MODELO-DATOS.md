@@ -13,7 +13,7 @@ Una sola entidad: `Reporte`. `tipo` y `estado` son campos separados (D-009).
 | | descripcion | texto | sí | 5 a 300 caracteres |
 | | ubicacion | texto | sí | uno de `UBICACIONES` |
 | | fecha | texto `AAAA-MM-DD` | sí | fecha válida y no futura (día en que se perdió o encontró) |
-| | contacto | texto | no | alias ficticio, máximo 40 caracteres; puede ir vacío `""` |
+| | contacto | texto | sí | alias ficticio, de 2 a 40 caracteres (D-014) |
 | | estado | texto | sí (lo pone `logica.js`) | `"activo"` al crear; `"devuelto"` al resolver |
 | | fechaResolucion | texto `AAAA-MM-DD` o `null` | no | `null` mientras esté activo; fecha de hoy al marcar devuelto |
 
