@@ -640,3 +640,26 @@ body:has(#barra-sesion:not([hidden])) .solo-sin-sesion { display: none; }
 .nota-filtros { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; color: var(--color-suave); }
 /* Modo oscuro: el botón con borde de la portada conserva su texto blanco */
 [data-tema="oscuro"] .boton-hero-borde, [data-tema="oscuro"] .boton-hero-borde:hover { color: #fff; }
+
+/* ===== Vistas del menú: solo se ve la parte elegida (ui.js pone data-vista en <body>) ===== */
+body[data-vista="inicio"] main [data-vista]:not([data-vista~="inicio"]),
+body[data-vista="registrar"] main [data-vista]:not([data-vista~="registrar"]),
+body[data-vista="activos"] main [data-vista]:not([data-vista~="activos"]),
+body[data-vista="resueltos"] main [data-vista]:not([data-vista~="resueltos"]),
+body[data-vista="mis"] main [data-vista]:not([data-vista~="mis"]),
+body[data-vista="coincidencias"] main [data-vista]:not([data-vista~="coincidencias"]) { display: none !important; }
+/* Con una sola parte en pantalla, las secciones ocupan todo el ancho */
+@media (min-width: 800px) {
+  #panel-reclamos { grid-column: 1 / -1; }
+  body[data-vista="registrar"] #panel-formulario { grid-column: 1 / -1; width: 100%; max-width: 760px; justify-self: center; }
+}
+/* Acceso de la vista en la que se está */
+.menu-anclas a[aria-current="page"] { background: rgba(255, 255, 255, 0.2); color: #fff; }
+/* Vista Inicio: un recuadro por sección con su resumen */
+.resumen-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+.recuadro-inicio { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border: 1px solid var(--color-borde, #e3e8ef); border-radius: 16px; }
+.recuadro-inicio h3, .recuadro-inicio p { margin: 0; }
+.recuadro-inicio p { color: var(--color-suave); font-size: 0.92rem; }
+.recuadro-inicio .numero-inicio { font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--color-texto); }
+.recuadro-inicio .boton { margin-top: auto; }
+#titulo-inicio::before { display: none; }

@@ -22,14 +22,16 @@
       </g>
       <text x="52" y="47.500" text-anchor="middle" font-size="8.600" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Institución Universitaria</text>
     </svg>
-    <!-- Accesos a las secciones (enlaces ancla). ui.js muestra solo los del rol que inició sesión -->
+    <!-- Menú de vistas: cada acceso muestra solo su parte de la pantalla (data-ir = vista). ui.js muestra los del rol que inició sesión -->
     <nav class="menu-anclas" aria-label="Secciones">
-      <a href="#panel-formulario" data-rol="usuario" hidden>Reportar</a>
-      <a href="#panel-mis" data-rol="usuario" hidden>Mis reportes</a>
-      <a href="#panel-coincidencias" data-rol="usuario" hidden>Coincidencias</a>
-      <a href="#panel-formulario" data-rol="administrador" hidden>Registrar</a>
-      <a href="#panel-activos" data-rol="administrador" hidden>Activos</a>
-      <a href="#panel-resueltos" data-rol="administrador" hidden>Resueltos</a>
+      <a href="#panel-inicio" data-ir="inicio" data-rol="usuario" hidden>Inicio</a>
+      <a href="#panel-formulario" data-ir="registrar" data-rol="usuario" hidden>Reportar</a>
+      <a href="#panel-mis" data-ir="mis" data-rol="usuario" hidden>Mis reportes</a>
+      <a href="#panel-coincidencias" data-ir="coincidencias" data-rol="usuario" hidden>Coincidencias</a>
+      <a href="#panel-inicio" data-ir="inicio" data-rol="administrador" hidden>Inicio</a>
+      <a href="#panel-formulario" data-ir="registrar" data-rol="administrador" hidden>Registrar</a>
+      <a href="#panel-activos" data-ir="activos" data-rol="administrador" hidden>Activos</a>
+      <a href="#panel-resueltos" data-ir="resueltos" data-rol="administrador" hidden>Resueltos</a>
     </nav>
     <div id="barra-sesion" class="barra-sesion" hidden>
       <span id="texto-sesion"></span>
@@ -50,10 +52,10 @@
       <p>Reporta y recupera objetos perdidos y encontrados en el campus del ITM.</p>
       <div class="hero-acciones">
         <a class="boton boton-hero solo-sin-sesion" href="#pantalla-login">Iniciar sesión</a>
-        <a class="boton boton-hero" href="#panel-formulario" data-rol="usuario" hidden>Reportar un objeto</a>
-        <a class="boton boton-hero-borde" href="#panel-mis" data-rol="usuario" hidden>Ver mis reportes</a>
-        <a class="boton boton-hero" href="#panel-formulario" data-rol="administrador" hidden>Registrar un objeto</a>
-        <a class="boton boton-hero-borde" href="#panel-activos" data-rol="administrador" hidden>Ver reportes activos</a>
+        <a class="boton boton-hero" href="#panel-formulario" data-ir="registrar" data-rol="usuario" hidden>Reportar un objeto</a>
+        <a class="boton boton-hero-borde" href="#panel-mis" data-ir="mis" data-rol="usuario" hidden>Ver mis reportes</a>
+        <a class="boton boton-hero" href="#panel-formulario" data-ir="registrar" data-rol="administrador" hidden>Registrar un objeto</a>
+        <a class="boton boton-hero-borde" href="#panel-activos" data-ir="activos" data-rol="administrador" hidden>Ver reportes activos</a>
       </div>
     </div>
   </section>
@@ -137,7 +139,13 @@
     </section>
 
     <!-- Formulario: el Usuario reporta un objeto perdido; el Administrador, uno encontrado -->
-    <section class="panel" id="panel-formulario" hidden aria-labelledby="titulo-form">
+    <!-- INICIO: resumen de las demás secciones (ui.js lo pinta según el rol) -->
+    <section class="panel panel-ancho" id="panel-inicio" data-vista="inicio" hidden aria-labelledby="titulo-inicio">
+      <h2 id="titulo-inicio">Inicio</h2>
+      <div id="resumen-inicio" class="resumen-inicio"></div>
+    </section>
+
+    <section class="panel" id="panel-formulario" data-vista="registrar" hidden aria-labelledby="titulo-form">
       <details class="desplegable">
       <summary><h2 id="titulo-form">Nuevo reporte</h2><span class="resumen">Abrir formulario</span></summary>
       <form id="form-reporte" novalidate>
@@ -216,7 +224,7 @@
     </section>
 
     <!-- USUARIO: sus reportes -->
-    <section class="panel" id="panel-mis" data-rol="usuario" hidden aria-labelledby="titulo-mis">
+    <section class="panel" id="panel-mis" data-vista="mis" data-rol="usuario" hidden aria-labelledby="titulo-mis">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-mis">Mis reportes</h2><span class="resumen" id="resumen-mis-reportes"></span></summary>
@@ -226,7 +234,7 @@
     </section>
 
     <!-- USUARIO: objetos encontrados que coinciden con lo que perdió -->
-    <section class="panel" id="panel-coincidencias" data-rol="usuario" hidden aria-labelledby="titulo-coincidencias">
+    <section class="panel" id="panel-coincidencias" data-vista="coincidencias" data-rol="usuario" hidden aria-labelledby="titulo-coincidencias">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-coincidencias">Coincidencias</h2><span class="resumen" id="resumen-coincidencias"></span></summary>
@@ -236,7 +244,7 @@
     </section>
 
     <!-- ADMINISTRADOR: reclamos que esperan decisión o entrega -->
-    <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-reclamos">
+    <section class="panel" id="panel-reclamos" data-vista="activos" data-rol="administrador" hidden aria-labelledby="titulo-reclamos">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-reclamos">Reclamos</h2><span class="resumen" id="resumen-reclamos"></span></summary>
@@ -246,7 +254,7 @@
     </section>
 
     <!-- ADMINISTRADOR: lista completa, activos y resueltos separados -->
-    <section class="panel" id="panel-activos" data-rol="administrador" hidden aria-labelledby="titulo-activos">
+    <section class="panel" id="panel-activos" data-vista="activos" data-rol="administrador" hidden aria-labelledby="titulo-activos">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-activos">Reportes activos</h2><span class="resumen" id="resumen-activos"></span></summary>
@@ -276,7 +284,7 @@
       </details>
     </section>
 
-    <section class="panel" id="panel-resueltos" data-rol="administrador" hidden aria-labelledby="titulo-resueltos">
+    <section class="panel" id="panel-resueltos" data-vista="resueltos" data-rol="administrador" hidden aria-labelledby="titulo-resueltos">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-resueltos">Reportes resueltos</h2><span class="resumen" id="resumen-resueltos"></span></summary>
@@ -286,14 +294,14 @@
     </section>
 
     <!-- Detalle del reporte elegido y sus acciones (ui.js lo llena) -->
-    <section class="panel panel-ancho" id="panel-detalle" hidden aria-labelledby="titulo-detalle">
+    <section class="panel panel-ancho" id="panel-detalle" data-vista="activos resueltos mis coincidencias" hidden aria-labelledby="titulo-detalle">
       <h2 id="titulo-detalle">Detalle del reporte</h2>
       <div id="detalle"><p class="vacio">Elige un reporte para ver su detalle.</p></div>
     </section>
 
     <!-- ADMINISTRADOR: volver a los datos de ejemplo -->
     <!-- ADMINISTRADOR: descargar reportes en CSV (Excel) y volver a los datos de ejemplo -->
-    <section class="panel panel-ancho" id="panel-restaurar" data-rol="administrador" hidden>
+    <section class="panel panel-ancho" id="panel-restaurar" data-vista="activos resueltos" data-rol="administrador" hidden>
       <div class="acciones">
         <button type="button" class="boton" id="btn-descargar-csv">Descargar reportes (Excel)</button>
         <button type="button" class="boton boton-secundario" id="btn-restaurar-ejemplos">Restaurar datos de ejemplo</button>

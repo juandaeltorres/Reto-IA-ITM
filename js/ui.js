@@ -140,10 +140,13 @@ function alCerrarSesion() {
 function refrescar() {
   const sesion = obtenerSesion();
   const rol = sesion ? sesion.rol : null;
+  // Vista del menú: la primera vez se toma la de la dirección (#activos) o la inicial del rol
+  aplicarVista(vistaActual || location.hash.slice(1), vistaActual === null);
 
   el("pantalla-login").hidden = Boolean(sesion);
   el("barra-sesion").hidden = !sesion;
   el("panel-formulario").hidden = !sesion;
+  el("panel-inicio").hidden = !sesion;
   // Los filtros son solo del Administrador: el Usuario ve pocas cosas (lo suyo y sus coincidencias)
   el("panel-filtros").hidden = !sesion || rol !== "administrador";
   el("panel-detalle").hidden = !sesion;
@@ -159,6 +162,7 @@ function refrescar() {
   el("texto-sesion").textContent = sesion.usuario + " · " + (rol === "administrador" ? "Administrador" : "Usuario");
   prepararFormulario(rol);
   mostrarListas();
+  pintarInicio();
   actualizarContador();
   if (!el("panel-notificaciones").hidden) pintarNotificaciones();
   if (detalleActual !== null) {
@@ -781,3 +785,119 @@ document.addEventListener("DOMContentLoaded", function () {
     aplicarTema(nuevo);
   });
 });
+
+// ===== Vistas: el menú de arriba parte la pantalla en partes independientes =====
+// Administrador: Inicio (resumen), Registrar, Activos (con los reclamos) y Resueltos.
+// Usuario: Inicio (resumen), Reportar, Mis reportes y Coincidencias.
+// Cada sección de index.html dice en data-vista en qué vistas aparece; el CSS oculta las demás.
+var vistaActual = null;
+const VISTAS = {
+  administrador: ["inicio", "registrar", "activos", "resueltos"],
+  usuario: ["inicio", "registrar", "mis", "coincidencias"]
+};
+const VISTA_INICIAL = { administrador: "inicio", usuario: "inicio" };
+
+// Muestra una vista. Con abrir en true despliega sus secciones (al entrar o al cambiar de vista).
+function aplicarVista(vista, abrir) {
+  const sesion = obtenerSesion();
+  if (!sesion) {
+    vistaActual = null;
+    document.body.removeAttribute("data-vista");
+    // Sin sesión se olvida la vista guardada: quien entre después empieza en Inicio
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* no pasa nada */ }
+    return;
+  }
+  if (VISTAS[sesion.rol].indexOf(vista) === -1) {
+    vista = VISTA_INICIAL[sesion.rol];
+  }
+  vistaActual = vista;
+  document.body.setAttribute("data-vista", vista);
+  document.querySelectorAll(".menu-anclas a[data-ir]").forEach(function (enlace) {
+    if (enlace.dataset.ir === vista && enlace.dataset.rol === sesion.rol) {
+      enlace.setAttribute("aria-current", "page");
+    } else {
+      enlace.removeAttribute("aria-current");
+    }
+  });
+  if (abrir) {
+    document.querySelectorAll("main [data-vista]").forEach(function (seccion) {
+      if (seccion.dataset.vista.split(" ").indexOf(vista) === -1) return;
+      seccion.querySelectorAll("details.desplegable:not(.tutorial)").forEach(function (d) { d.open = true; });
+    });
+    try {
+      history.replaceState(null, "", location.href.split("#")[0] + "#" + vista); // así la vista se conserva al recargar
+    } catch (e) {
+      // Algunos navegadores no lo permiten al abrir el archivo con doble clic: no pasa nada.
+    }
+  }
+}
+
+// Clic en el menú o en los botones de la portada: cambia de vista sin recargar
+document.addEventListener("click", function (evento) {
+  const enlace = evento.target.closest ? evento.target.closest("[data-ir]") : null;
+  if (!enlace || !obtenerSesion()) return;
+  evento.preventDefault();
+  if (enlace.dataset.ir !== vistaActual) {
+    detalleActual = null;
+    pintarDetalleVacio();
+    mostrarErrores([]);
+  }
+  aplicarVista(enlace.dataset.ir, true);
+  document.querySelector("main").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// Pinta la vista Inicio: un recuadro por cada sección, con su resumen y un botón para ir a ella.
+// Cuenta sin filtros, para que el resumen siempre muestre el total real.
+function pintarInicio() {
+  const sesion = obtenerSesion();
+  if (!sesion) return;
+  let recuadros;
+  if (sesion.rol === "administrador") {
+    const activos = listarReportes({ estado: "activo" });
+    const reclamos = activos.filter(function (r) {
+      return r.reclamo && (r.reclamo.estado === "pendiente" || r.reclamo.estado === "aprobado");
+    });
+    recuadros = [
+      { vista: "activos", titulo: "Reportes activos", numero: activos.length,
+        texto: reclamos.length === 0 ? "Sin reclamos por atender." : "Reclamos por atender: " + reclamos.length + ".", boton: "Ver activos" },
+      { vista: "resueltos", titulo: "Reportes resueltos", numero: listarReportes({ estado: "devuelto" }).length,
+        texto: "Objetos ya devueltos a su dueño.", boton: "Ver resueltos" },
+      { vista: "registrar", titulo: "Registrar", numero: null,
+        texto: "Registra un objeto encontrado y su lugar de custodia.", boton: "Registrar un objeto" }
+    ];
+  } else {
+    recuadros = [
+      { vista: "mis", titulo: "Mis reportes", numero: listarMisReportes({}).length,
+        texto: "Los objetos que has reportado como perdidos.", boton: "Ver mis reportes" },
+      { vista: "coincidencias", titulo: "Coincidencias", numero: listarCoincidencias({}).length,
+        texto: "Objetos encontrados que podrían ser tuyos.", boton: "Ver coincidencias" },
+      { vista: "registrar", titulo: "Reportar", numero: null,
+        texto: "Reporta un objeto que perdiste en el campus.", boton: "Reportar un objeto" }
+    ];
+  }
+  const caja = el("resumen-inicio");
+  caja.textContent = "";
+  recuadros.forEach(function (r) {
+    const recuadro = document.createElement("div");
+    recuadro.className = "recuadro-inicio";
+    const titulo = document.createElement("h3");
+    titulo.textContent = r.titulo;
+    recuadro.appendChild(titulo);
+    if (r.numero !== null) {
+      const numero = document.createElement("p");
+      numero.className = "numero-inicio";
+      numero.textContent = r.numero;
+      recuadro.appendChild(numero);
+    }
+    const texto = document.createElement("p");
+    texto.textContent = r.texto;
+    recuadro.appendChild(texto);
+    const boton = document.createElement("a");
+    boton.className = "boton boton-secundario boton-chico";
+    boton.href = "#" + r.vista;
+    boton.dataset.ir = r.vista;
+    boton.textContent = r.boton;
+    recuadro.appendChild(boton);
+    caja.appendChild(recuadro);
+  });
+}
