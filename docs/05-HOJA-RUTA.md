@@ -3,7 +3,7 @@
 
 | Fase | Dirige | Min | Modo | Persona A | Persona B | Entregable | Criterio de salida | Estado |
 |---|---|---|---|---|---|---|---|---|
-| F1 Análisis y ruta | A | 55 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | pendiente |
+| F1 Análisis y ruta | A | 55 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | HECHA 09:02 (pendiente menor: A pega el texto del reto en 00) |
 | F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | pendiente |
 | F3 Construcción | A | 75 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
 | F4 Integración | B | 20 | UN SOLO PC (B integra; A no modifica archivos del proyecto) | prueba en su pantalla y anota los errores en su archivo de coordinación | une los módulos | flujo principal de punta a punta | la demo básica corre y los datos sobreviven a recargar | pendiente |
@@ -35,7 +35,7 @@ Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué 
 ## Control de uso (se llena al cierre de cada fase)
 | Cierre de | Uso de sesión A (%) | Uso de sesión B (%) | Decisión |
 |---|---|---|---|
-| F1 | | | |
+| F1 | 31 | 13 | Diferencia de 18 puntos (menos de 20): reparto sin cambios. Hay 2 restablecimientos; por ahora no se limita el uso. |
 | F2 | | | |
 | F3 | | | |
 | F4 | | | |
@@ -44,4 +44,4 @@ Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué 
 Regla: si una persona lleva 20 puntos o más que la otra, la tarea más pesada de la fase siguiente (construir o depurar interfaz) va a quien tenga menos. El reinicio gratis de Fable se usa solo cerca del tope. Fable y Opus, solo en tareas difíciles.
 
 ## Bitácora de cierres
-- [fecha y hora] F? cerrada. Notas: [..]
+- 2026-11-11 09:02 F1 cerrada, 7 min después del plan (08:55). Notas: 01 completo, ruta en D-007, tiempos en D-008 y en el plan. Queda pendiente pegar el texto del reto en 00 (A). Sigue F2, dirige B: `/director inicio F2`.

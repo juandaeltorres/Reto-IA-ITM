@@ -10,8 +10,8 @@
 
 ## Reto
 - Texto del reto (pegado tal cual): [pegar]
-- Reto elegido: [..]
-- Restricciones o datos entregados por la organización: [..]
+- Reto elegido: Campus Rescue (objetos perdidos y encontrados en el campus).
+- Restricciones o datos entregados por la organización: se programa hasta las 11:30; de 11:30 a 12:00 es colchón.
 
 ## Equipo y herramientas
 - Persona A: Juan David. Persona B: Sara.
