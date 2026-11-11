@@ -61,7 +61,8 @@
 
     <!-- Formulario: el Usuario reporta un objeto perdido; el Administrador, uno encontrado -->
     <section class="panel" id="panel-formulario" hidden aria-labelledby="titulo-form">
-      <h2 id="titulo-form">Nuevo reporte</h2>
+      <details class="desplegable">
+      <summary><h2 id="titulo-form">Nuevo reporte</h2><span class="resumen">Abrir formulario</span></summary>
       <form id="form-reporte" novalidate>
 
         <div class="campo">
@@ -134,6 +135,7 @@
       </form>
       <!-- Pregunta de posible duplicado (ui.js la llena y la muestra) -->
       <div id="pregunta-duplicado" class="pregunta" hidden></div>
+      </details>
     </section>
 
     <!-- Filtros de las listas -->
@@ -163,36 +165,51 @@
 
     <!-- USUARIO: sus reportes -->
     <section class="panel" data-rol="usuario" hidden aria-labelledby="titulo-mis">
-      <h2 id="titulo-mis">Mis reportes</h2>
+      <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
+      <details class="desplegable">
+      <summary><h2 id="titulo-mis">Mis reportes</h2><span class="resumen" id="resumen-mis-reportes"></span></summary>
       <div id="lista-mis-reportes" class="lista"></div>
       <p id="vacio-mis-reportes" class="vacio" hidden>Aún no tienes reportes con esos filtros.</p>
+      </details>
     </section>
 
     <!-- USUARIO: objetos encontrados que coinciden con lo que perdió -->
     <section class="panel" data-rol="usuario" hidden aria-labelledby="titulo-coincidencias">
-      <h2 id="titulo-coincidencias">Coincidencias</h2>
+      <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
+      <details class="desplegable">
+      <summary><h2 id="titulo-coincidencias">Coincidencias</h2><span class="resumen" id="resumen-coincidencias"></span></summary>
       <div id="lista-coincidencias" class="lista"></div>
       <p id="vacio-coincidencias" class="vacio" hidden>Todavía no hay objetos encontrados que coincidan con los tuyos.</p>
+      </details>
     </section>
 
     <!-- ADMINISTRADOR: reclamos que esperan decisión o entrega -->
     <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-reclamos">
-      <h2 id="titulo-reclamos">Reclamos</h2>
+      <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
+      <details class="desplegable">
+      <summary><h2 id="titulo-reclamos">Reclamos</h2><span class="resumen" id="resumen-reclamos"></span></summary>
       <div id="lista-reclamos" class="lista"></div>
       <p id="vacio-reclamos" class="vacio" hidden>No hay reclamos por atender.</p>
+      </details>
     </section>
 
     <!-- ADMINISTRADOR: lista completa, activos y resueltos separados -->
     <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-activos">
-      <h2 id="titulo-activos">Reportes activos</h2>
+      <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
+      <details class="desplegable">
+      <summary><h2 id="titulo-activos">Reportes activos</h2><span class="resumen" id="resumen-activos"></span></summary>
       <div id="lista-activos" class="lista"></div>
       <p id="vacio-activos" class="vacio" hidden>No hay reportes activos con esos filtros.</p>
+      </details>
     </section>
 
     <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-resueltos">
-      <h2 id="titulo-resueltos">Reportes resueltos</h2>
+      <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
+      <details class="desplegable">
+      <summary><h2 id="titulo-resueltos">Reportes resueltos</h2><span class="resumen" id="resumen-resueltos"></span></summary>
       <div id="lista-resueltos" class="lista"></div>
       <p id="vacio-resueltos" class="vacio" hidden>No hay reportes resueltos con esos filtros.</p>
+      </details>
     </section>
 
     <!-- Detalle del reporte elegido y sus acciones (ui.js lo llena) -->

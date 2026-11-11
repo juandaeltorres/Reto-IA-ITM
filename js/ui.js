@@ -339,6 +339,17 @@ function pintarLista(idLista, idVacio, reportes, extra) {
   lista.innerHTML = "";
   reportes.forEach(function (r) { lista.appendChild(crearTarjeta(r, extra)); });
   el(idVacio).hidden = reportes.length > 0;
+
+  // Resumen del recuadro desplegable: cuántos hay y cuál es el más reciente
+  const resumen = el(idLista.replace("lista-", "resumen-"));
+  if (resumen) {
+    if (reportes.length === 0) {
+      resumen.textContent = "Sin reportes";
+    } else {
+      resumen.textContent = reportes.length + (reportes.length === 1 ? " reporte" : " reportes") +
+        " · más reciente: " + reportes[0].nombre;
+    }
+  }
 }
 
 // Línea de estado del reclamo en una tarjeta
