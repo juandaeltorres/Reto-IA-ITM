@@ -12,6 +12,12 @@
 - **Cómo lo ajustamos:** pedimos que la app pregunte primero: "Ya tienes un reporte activo parecido. ¿Deseas agregar un reporte nuevo o modificar el anterior?".
 - **Resultado:** el agente cambió el contrato: `validarReporte` ya no revisa duplicados y se agregaron `buscarDuplicado` y `actualizarReporte`. Quedó registrado como decisión D-011 en `docs/04`.
 
+### Refinado 2: redirección del alcance (la app quedaba muy básica)
+- **Qué no nos convenció:** la versión que funcionaba (reportar, filtrar, marcar devuelto y un selector de rol) nos pareció muy básica: el administrador solo servía para un botón y no había reclamos.
+- **Por qué:** al preguntarle al agente por las reclamaciones y el papel del administrador, respondió que no existían y que la lógica ni siquiera revisaba el rol. Él recomendó no ampliar por el tiempo (quedaban 60 min); decidimos ampliar de todos modos.
+- **Cómo lo redirigimos:** pedimos login, pantalla de usuario y de administrador, solo dos actores (oficina y quien extravió algo), que el usuario vea solo lo que coincide con lo suyo, reclamos que aprueba el administrador, código de verificación, lugar de custodia y notificaciones.
+- **Resultado:** el agente guardó la versión básica en la etiqueta `v1-basica` como respaldo, reescribió el contrato (`docs/03` versión 2, decisión D-015) y la lógica, con 88 de 88 pruebas pasando. La pantalla nueva estaba pendiente al anotar esto.
+
 ## 3. Verificación
 - **Qué revisamos:** que `js/datos.js` y `js/logica.js` cumplan el contrato de `docs/03` (validaciones, duplicados, filtros, marcar devuelto y guardado).
 - **Cómo lo probamos:** el PC no tenía Node, así que el agente armó una página con 76 pruebas y la ejecutó en Edge sin ventana, con el localStorage real. Casos: reporte válido, campos vacíos, textos muy largos, valores fuera de lista, fecha inválida o futura, posible duplicado, marcar devuelto dos veces y datos guardados dañados.
