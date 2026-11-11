@@ -9,3 +9,4 @@
 | D-004 | preparación | Un solo `/director` por fase (quien dirige) y la otra persona usa `/sincro` | que ambos ejecuten `/director` | duplica el gasto de uso sin aportar | A y B |
 | D-005 | preparación | Control de uso de sesión al cierre de cada fase; lo pesado va a quien tenga más margen | reparto fijo | el gasto depende del reto y es impredecible | A y B |
 | D-006 | preparación | Documento 01 (alcance) a Persona B; en F1 trabajan en paralelo por documentos | todo en A | reparto más equitativo de responsabilidad | A y B |
+| D-007 | 11-nov, F1 | MVP = flujo exigido por el reto; roles, código de entrega y notificaciones solo si sobra tiempo | hacer todo desde el inicio | quedan 3 h 20 min | A y B |
