@@ -1,8 +1,10 @@
 // logica.js — Persona A
-// Reglas y validaciones. Usa cargar() y guardar() de datos.js. Contrato en docs/03-MODELO-DATOS.md.
+// Reglas y validaciones. Usa las funciones de datos.js. Contrato en docs/03-MODELO-DATOS.md (versión 2).
 // Ninguna función lanza errores a la pantalla: devuelven mensajes en español.
+// La sesión se lee aquí adentro: la pantalla no tiene que pasar el usuario.
 
 var TIPOS = ["perdido", "encontrado"];
+var ROLES = ["usuario", "administrador"];
 
 var CATEGORIAS = [
   "Tecnología", "Ropa y accesorios", "Bolsos y mochilas", "Llaves",
@@ -14,7 +16,14 @@ var UBICACIONES = [
   "Zonas deportivas", "Parqueadero", "Portería", "Otro"
 ];
 
-// ---------- Ayudas internas ----------
+var CUSTODIAS = ["Mostrador de la oficina", "Estantería", "Caja de seguridad", "Otro"];
+
+// Destinatario de las notificaciones de la oficina de objetos perdidos.
+var PARA_ADMIN = "rol:administrador";
+
+var ERROR_SIN_SESION = "Debes iniciar sesión.";
+
+// ==================== Ayudas internas ====================
 
 // Convierte cualquier valor en texto sin espacios en los extremos.
 function texto(valor) {
@@ -34,16 +43,25 @@ function limpiarDatos(datos) {
     descripcion: texto(d.descripcion),
     ubicacion: texto(d.ubicacion),
     fecha: texto(d.fecha),
-    contacto: texto(d.contacto)
+    contacto: texto(d.contacto),
+    custodia: texto(d.custodia)
   };
+}
+
+function dosDigitos(n) {
+  return String(n).padStart(2, "0");
 }
 
 // Fecha de hoy como "AAAA-MM-DD" (hora del computador).
 function hoy() {
   var f = new Date();
-  var mes = String(f.getMonth() + 1).padStart(2, "0");
-  var dia = String(f.getDate()).padStart(2, "0");
-  return f.getFullYear() + "-" + mes + "-" + dia;
+  return f.getFullYear() + "-" + dosDigitos(f.getMonth() + 1) + "-" + dosDigitos(f.getDate());
+}
+
+// Fecha y hora actuales como "AAAA-MM-DD HH:MM".
+function ahora() {
+  var f = new Date();
+  return hoy() + " " + dosDigitos(f.getHours()) + ":" + dosDigitos(f.getMinutes());
 }
 
 // Revisa que el texto sea una fecha real con formato "AAAA-MM-DD".
@@ -67,7 +85,7 @@ function resultadoOk(reporte) {
   return { ok: true, errores: [], reporte: reporte };
 }
 
-// Busca la posición de un reporte por id (-1 si no está).
+// Busca la posición de un elemento por id (-1 si no está).
 function posicionPorId(lista, id) {
   var buscado = Number(id);
   for (var i = 0; i < lista.length; i++) {
@@ -78,7 +96,106 @@ function posicionPorId(lista, id) {
   return -1;
 }
 
-// ---------- Contrato ----------
+// Siguiente id libre de una lista (mayor id + 1).
+function siguienteId(lista) {
+  var mayor = 0;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i] && typeof lista[i].id === "number" && lista[i].id > mayor) {
+      mayor = lista[i].id;
+    }
+  }
+  return mayor + 1;
+}
+
+function esAdmin(sesion) {
+  return sesion !== null && sesion.rol === "administrador";
+}
+
+// Aplica los filtros (vacío o ausente = todos) y ordena del más reciente al más antiguo.
+function filtrarYOrdenar(lista, filtros) {
+  var f = filtros || {};
+  var estado = texto(f.estado);
+  var tipo = texto(f.tipo);
+  var categoria = texto(f.categoria);
+  var ubicacion = texto(f.ubicacion);
+
+  var resultado = lista.filter(function (r) {
+    if (estado !== "" && r.estado !== estado) { return false; }
+    if (tipo !== "" && r.tipo !== tipo) { return false; }
+    if (categoria !== "" && r.categoria !== categoria) { return false; }
+    if (ubicacion !== "" && r.ubicacion !== ubicacion) { return false; }
+    return true;
+  });
+
+  resultado.sort(function (a, b) {
+    if (a.fecha !== b.fecha) {
+      return a.fecha < b.fecha ? 1 : -1;
+    }
+    return b.id - a.id;
+  });
+  return resultado;
+}
+
+// Guarda una notificación nueva para un usuario o para la oficina (PARA_ADMIN).
+function notificar(para, mensaje, reporteId) {
+  if (texto(para) === "") {
+    return;
+  }
+  var lista = cargarNotificaciones();
+  lista.push({
+    id: siguienteId(lista),
+    para: para,
+    mensaje: mensaje,
+    fecha: ahora(),
+    leida: false,
+    reporteId: reporteId
+  });
+  guardarNotificaciones(lista);
+}
+
+// A quién le llegan las notificaciones de la sesión actual.
+function destinatario(sesion) {
+  return esAdmin(sesion) ? PARA_ADMIN : sesion.usuario;
+}
+
+// ==================== Sesión ====================
+
+// Inicia sesión. La contraseña se pide pero no se verifica ni se guarda.
+function iniciarSesion(usuario, rol, clave) {
+  var u = texto(usuario).toLowerCase();
+  var r = texto(rol);
+  var errores = [];
+  if (u.length < 2 || u.length > 20) {
+    errores.push("Escribe un usuario de 2 a 20 caracteres.");
+  }
+  if (ROLES.indexOf(r) === -1) {
+    errores.push("Elige un rol: usuario o administrador.");
+  }
+  if (texto(clave) === "") {
+    errores.push("Escribe una contraseña.");
+  }
+  if (errores.length > 0) {
+    return { ok: false, errores: errores, sesion: null };
+  }
+  var sesion = { usuario: u, rol: r };
+  guardarSesion(sesion);
+  return { ok: true, errores: [], sesion: sesion };
+}
+
+// Devuelve { usuario, rol } o null.
+function obtenerSesion() {
+  var s = cargarSesion();
+  if (s === null || ROLES.indexOf(s.rol) === -1 || texto(s.usuario) === "") {
+    return null;
+  }
+  return s;
+}
+
+function cerrarSesion() {
+  borrarSesion();
+}
+
+// ==================== Reportes ====================
 
 // Devuelve la lista de mensajes de error (vacía si todo está bien). No revisa duplicados.
 function validarReporte(datos) {
@@ -108,16 +225,24 @@ function validarReporte(datos) {
   if (d.contacto.length < 2 || d.contacto.length > 40) {
     errores.push("El alias de contacto es obligatorio (entre 2 y 40 caracteres).");
   }
+  if (d.tipo === "encontrado" && CUSTODIAS.indexOf(d.custodia) === -1) {
+    errores.push("Elige el lugar de custodia del objeto encontrado.");
+  }
   return errores;
 }
 
-// Devuelve el reporte activo parecido (mismo tipo, nombre, ubicación y fecha) o null.
+// Devuelve el reporte activo parecido del usuario en sesión (mismo tipo, nombre, ubicación y fecha) o null.
 function buscarDuplicado(datos) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return null;
+  }
   var d = limpiarDatos(datos);
   var lista = cargar();
   for (var i = 0; i < lista.length; i++) {
     var r = lista[i];
-    if (r && r.estado === "activo" &&
+    if (r.estado === "activo" &&
+        r.autor === sesion.usuario &&
         r.tipo === d.tipo &&
         texto(r.nombre).toLowerCase() === d.nombre.toLowerCase() &&
         r.ubicacion === d.ubicacion &&
@@ -128,22 +253,24 @@ function buscarDuplicado(datos) {
   return null;
 }
 
-// Valida y guarda un reporte nuevo. Guarda aunque exista uno parecido (la pantalla pregunta antes).
+// Valida y guarda un reporte nuevo, y avisa a quien corresponda.
 function crearReporte(datos) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
   var errores = validarReporte(datos);
+  var d = limpiarDatos(datos);
+  if (!esAdmin(sesion) && d.tipo === "encontrado") {
+    errores.push("Como usuario solo puedes reportar objetos perdidos.");
+  }
   if (errores.length > 0) {
     return resultadoError(errores);
   }
-  var d = limpiarDatos(datos);
+
   var lista = cargar();
-  var mayorId = 0;
-  for (var i = 0; i < lista.length; i++) {
-    if (lista[i] && typeof lista[i].id === "number" && lista[i].id > mayorId) {
-      mayorId = lista[i].id;
-    }
-  }
   var reporte = {
-    id: mayorId + 1,
+    id: siguienteId(lista),
     tipo: d.tipo,
     nombre: d.nombre,
     categoria: d.categoria,
@@ -151,30 +278,70 @@ function crearReporte(datos) {
     ubicacion: d.ubicacion,
     fecha: d.fecha,
     contacto: d.contacto,
+    custodia: d.tipo === "encontrado" ? d.custodia : "",
+    autor: sesion.usuario,
     estado: "activo",
-    fechaResolucion: null
+    fechaResolucion: null,
+    reclamo: null
   };
+
+  if (reporte.tipo === "perdido") {
+    // Aviso a la oficina y, si ya hay objetos encontrados de esa categoría, al usuario.
+    if (!esAdmin(sesion)) {
+      notificar(PARA_ADMIN, "Nuevo objeto perdido reportado: " + reporte.nombre +
+        " (" + reporte.autor + ").", reporte.id);
+      var cuantos = lista.filter(function (r) {
+        return r.tipo === "encontrado" && r.estado === "activo" && r.categoria === reporte.categoria;
+      }).length;
+      if (cuantos > 0) {
+        notificar(reporte.autor, "Hay " + cuantos + " objeto(s) encontrado(s) en la categoría " +
+          reporte.categoria + " que podrían ser el tuyo. Revisa tus coincidencias.", reporte.id);
+      }
+    }
+  } else {
+    // Aviso a cada usuario con un objeto perdido activo de la misma categoría (una vez por usuario).
+    var avisados = [];
+    lista.forEach(function (r) {
+      if (r.tipo === "perdido" && r.estado === "activo" && r.categoria === reporte.categoria &&
+          texto(r.autor) !== "" && avisados.indexOf(r.autor) === -1) {
+        avisados.push(r.autor);
+        notificar(r.autor, "Apareció un objeto que coincide con tu reporte: " + reporte.nombre +
+          " (" + reporte.categoria + ").", reporte.id);
+      }
+    });
+  }
+
   lista.push(reporte);
   guardar(lista);
   return resultadoOk(reporte);
 }
 
-// Cambia los datos de un reporte activo. Conserva id, estado y fechaResolucion.
+// Cambia los datos de un reporte activo. Conserva id, autor, estado, fechaResolucion y reclamo.
 function actualizarReporte(id, datos) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
   var lista = cargar();
   var pos = posicionPorId(lista, id);
   if (pos === -1) {
     return resultadoError(["El reporte no existe."]);
   }
-  if (lista[pos].estado === "devuelto") {
+  var r = lista[pos];
+  if (r.estado === "devuelto") {
     return resultadoError(["No se puede modificar un reporte devuelto."]);
   }
+  if (!esAdmin(sesion) && r.autor !== sesion.usuario) {
+    return resultadoError(["Solo puedes modificar tus propios reportes."]);
+  }
   var errores = validarReporte(datos);
+  var d = limpiarDatos(datos);
+  if (!esAdmin(sesion) && d.tipo === "encontrado") {
+    errores.push("Como usuario solo puedes reportar objetos perdidos.");
+  }
   if (errores.length > 0) {
     return resultadoError(errores);
   }
-  var d = limpiarDatos(datos);
-  var r = lista[pos];
   r.tipo = d.tipo;
   r.nombre = d.nombre;
   r.categoria = d.categoria;
@@ -182,34 +349,52 @@ function actualizarReporte(id, datos) {
   r.ubicacion = d.ubicacion;
   r.fecha = d.fecha;
   r.contacto = d.contacto;
+  r.custodia = d.tipo === "encontrado" ? d.custodia : "";
   guardar(lista);
   return resultadoOk(r);
 }
 
-// Lista filtrada. Un filtro vacío o ausente significa "todos". Del más reciente al más antiguo.
+// Todos los reportes, con filtros. Solo para la pantalla del Administrador.
 function listarReportes(filtros) {
-  var f = filtros || {};
-  var estado = texto(f.estado);
-  var tipo = texto(f.tipo);
-  var categoria = texto(f.categoria);
-  var ubicacion = texto(f.ubicacion);
+  return filtrarYOrdenar(cargar(), filtros);
+}
 
-  var resultado = cargar().filter(function (r) {
-    if (!r) { return false; }
-    if (estado !== "" && r.estado !== estado) { return false; }
-    if (tipo !== "" && r.tipo !== tipo) { return false; }
-    if (categoria !== "" && r.categoria !== categoria) { return false; }
-    if (ubicacion !== "" && r.ubicacion !== ubicacion) { return false; }
-    return true;
+// Reportes creados por el usuario en sesión.
+function listarMisReportes(filtros) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return [];
+  }
+  var mios = cargar().filter(function (r) {
+    return r.autor === sesion.usuario;
   });
+  return filtrarYOrdenar(mios, filtros);
+}
 
-  resultado.sort(function (a, b) {
-    if (a.fecha !== b.fecha) {
-      return a.fecha < b.fecha ? 1 : -1;
+// Objetos encontrados que coinciden con el usuario en sesión:
+// activos de la misma categoría que alguno de sus perdidos activos, más los que él reclamó.
+function listarCoincidencias(filtros) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return [];
+  }
+  var lista = cargar();
+  var misCategorias = [];
+  lista.forEach(function (r) {
+    if (r.tipo === "perdido" && r.estado === "activo" && r.autor === sesion.usuario &&
+        misCategorias.indexOf(r.categoria) === -1) {
+      misCategorias.push(r.categoria);
     }
-    return b.id - a.id;
   });
-  return resultado;
+  var coincidencias = lista.filter(function (r) {
+    if (r.tipo !== "encontrado") {
+      return false;
+    }
+    var loReclame = r.reclamo !== null && r.reclamo.usuario === sesion.usuario;
+    var coincide = r.estado === "activo" && misCategorias.indexOf(r.categoria) !== -1;
+    return loReclame || coincide;
+  });
+  return filtrarYOrdenar(coincidencias, filtros);
 }
 
 // Devuelve el reporte con ese id, o null si no existe.
@@ -219,18 +404,168 @@ function obtenerReporte(id) {
   return pos === -1 ? null : lista[pos];
 }
 
-// Marca el reporte como devuelto con la fecha de hoy.
-function marcarDevuelto(id) {
+// ==================== Reclamos y entrega ====================
+
+// El usuario en sesión reclama un objeto encontrado. Queda pendiente de aprobación.
+function reclamarObjeto(id) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
+  if (esAdmin(sesion)) {
+    return resultadoError(["El administrador no reclama objetos: aprueba los reclamos."]);
+  }
   var lista = cargar();
   var pos = posicionPorId(lista, id);
   if (pos === -1) {
     return resultadoError(["El reporte no existe."]);
   }
-  if (lista[pos].estado === "devuelto") {
+  var r = lista[pos];
+  if (r.tipo !== "encontrado") {
+    return resultadoError(["Solo se pueden reclamar objetos encontrados."]);
+  }
+  if (r.estado === "devuelto") {
+    return resultadoError(["Este objeto ya fue devuelto."]);
+  }
+  if (r.reclamo !== null && r.reclamo.estado !== "rechazado") {
+    if (r.reclamo.usuario === sesion.usuario) {
+      return resultadoError(["Ya reclamaste este objeto."]);
+    }
+    return resultadoError(["Otra persona ya está reclamando este objeto."]);
+  }
+  r.reclamo = { usuario: sesion.usuario, fecha: hoy(), estado: "pendiente", codigo: null };
+  guardar(lista);
+  notificar(PARA_ADMIN, sesion.usuario + " está reclamando: " + r.nombre + ".", r.id);
+  return resultadoOk(r);
+}
+
+// Busca un reporte con reclamo pendiente para el administrador. Devuelve { error } o { lista, reporte }.
+function reclamoPendiente(id) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return { error: ERROR_SIN_SESION };
+  }
+  if (!esAdmin(sesion)) {
+    return { error: "Solo el administrador puede aprobar o rechazar reclamos." };
+  }
+  var lista = cargar();
+  var pos = posicionPorId(lista, id);
+  if (pos === -1) {
+    return { error: "El reporte no existe." };
+  }
+  var r = lista[pos];
+  if (r.reclamo === null || r.reclamo.estado !== "pendiente") {
+    return { error: "Este objeto no tiene un reclamo pendiente." };
+  }
+  return { lista: lista, reporte: r };
+}
+
+// El administrador aprueba el reclamo: se genera el código de 4 dígitos y se le avisa al usuario.
+function aprobarReclamo(id) {
+  var b = reclamoPendiente(id);
+  if (b.error) {
+    return resultadoError([b.error]);
+  }
+  var r = b.reporte;
+  r.reclamo.estado = "aprobado";
+  r.reclamo.codigo = String(Math.floor(1000 + Math.random() * 9000));
+  guardar(b.lista);
+  notificar(r.reclamo.usuario, "Tu reclamo de \"" + r.nombre + "\" fue aprobado. Código de entrega: " +
+    r.reclamo.codigo + ". Dilo en la oficina al recoger el objeto.", r.id);
+  return resultadoOk(r);
+}
+
+// El administrador rechaza el reclamo. El objeto se puede volver a reclamar.
+function rechazarReclamo(id) {
+  var b = reclamoPendiente(id);
+  if (b.error) {
+    return resultadoError([b.error]);
+  }
+  var r = b.reporte;
+  r.reclamo.estado = "rechazado";
+  guardar(b.lista);
+  notificar(r.reclamo.usuario, "Tu reclamo de \"" + r.nombre + "\" fue rechazado por la oficina.", r.id);
+  return resultadoOk(r);
+}
+
+// Marca el reporte como devuelto con la fecha de hoy.
+// Encontrado: solo el administrador, con reclamo aprobado y el código correcto.
+// Perdido: su autor ("ya lo recuperé") o el administrador, sin código.
+function marcarDevuelto(id, codigo) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
+  var lista = cargar();
+  var pos = posicionPorId(lista, id);
+  if (pos === -1) {
+    return resultadoError(["El reporte no existe."]);
+  }
+  var r = lista[pos];
+  if (r.estado === "devuelto") {
     return resultadoError(["El reporte ya estaba devuelto."]);
   }
-  lista[pos].estado = "devuelto";
-  lista[pos].fechaResolucion = hoy();
+
+  if (r.tipo === "encontrado") {
+    if (!esAdmin(sesion)) {
+      return resultadoError(["Solo el administrador puede entregar un objeto encontrado."]);
+    }
+    if (r.reclamo === null || r.reclamo.estado !== "aprobado") {
+      return resultadoError(["Primero debe haber un reclamo aprobado para este objeto."]);
+    }
+    if (texto(codigo) === "" || texto(codigo) !== r.reclamo.codigo) {
+      return resultadoError(["El código de verificación no coincide."]);
+    }
+  } else if (!esAdmin(sesion) && r.autor !== sesion.usuario) {
+    return resultadoError(["Solo puedes cerrar tus propios reportes."]);
+  }
+
+  r.estado = "devuelto";
+  r.fechaResolucion = hoy();
   guardar(lista);
-  return resultadoOk(lista[pos]);
+  if (r.tipo === "encontrado") {
+    notificar(r.reclamo.usuario, "Entrega registrada: recibiste \"" + r.nombre + "\".", r.id);
+  }
+  return resultadoOk(r);
+}
+
+// ==================== Notificaciones ====================
+
+// Notificaciones de la sesión actual (o de la oficina, si es administrador), de la más nueva a la más vieja.
+function listarNotificaciones() {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return [];
+  }
+  var para = destinatario(sesion);
+  var mias = cargarNotificaciones().filter(function (n) {
+    return n.para === para;
+  });
+  mias.sort(function (a, b) {
+    return b.id - a.id;
+  });
+  return mias;
+}
+
+// Cuántas notificaciones sin leer tiene la sesión actual.
+function contarNotificacionesNuevas() {
+  return listarNotificaciones().filter(function (n) {
+    return n.leida !== true;
+  }).length;
+}
+
+// Marca como leídas todas las notificaciones de la sesión actual.
+function marcarNotificacionesLeidas() {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return;
+  }
+  var para = destinatario(sesion);
+  var lista = cargarNotificaciones();
+  lista.forEach(function (n) {
+    if (n.para === para) {
+      n.leida = true;
+    }
+  });
+  guardarNotificaciones(lista);
 }

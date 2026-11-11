@@ -1,82 +1,188 @@
 // datos.js — Persona A
-// Único módulo que toca localStorage. Contrato en docs/03-MODELO-DATOS.md.
+// Único módulo que toca localStorage. Contrato en docs/03-MODELO-DATOS.md (versión 2).
 
 var CLAVE_REPORTES = "campusRescue.reportes";
+var CLAVE_NOTIFICACIONES = "campusRescue.notificaciones";
+var CLAVE_SESION = "campusRescue.sesion";
 
-// Datos de ejemplo (todos ficticios). Es una función para entregar siempre una copia nueva.
+// ---------- Datos de ejemplo (todos ficticios) ----------
+// Son funciones para entregar siempre una copia nueva.
+
 function semilla() {
   return [
     { id: 1, tipo: "encontrado", nombre: "Mochila negra", categoria: "Bolsos y mochilas",
       descripcion: "Mochila negra con un llavero rojo y cuadernos adentro.",
-      ubicacion: "Biblioteca", fecha: "2026-11-09", contacto: "lector22",
-      estado: "activo", fechaResolucion: null },
+      ubicacion: "Biblioteca", fecha: "2026-11-09", contacto: "oficina",
+      custodia: "Estantería", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null },
     { id: 2, tipo: "perdido", nombre: "Calculadora científica", categoria: "Tecnología",
       descripcion: "Calculadora gris con una calcomanía de estrella atrás.",
       ubicacion: "Salones", fecha: "2026-11-10", contacto: "mate_fan",
-      estado: "activo", fechaResolucion: null },
+      custodia: "", autor: "mate_fan", estado: "activo",
+      fechaResolucion: null, reclamo: null },
     { id: 3, tipo: "encontrado", nombre: "Llaves con llavero azul", categoria: "Llaves",
       descripcion: "Tres llaves y un llavero azul en forma de balón.",
-      ubicacion: "Cafetería", fecha: "2026-11-10", contacto: "porteria1",
-      estado: "activo", fechaResolucion: null },
+      ubicacion: "Cafetería", fecha: "2026-11-10", contacto: "oficina",
+      custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null },
     { id: 4, tipo: "perdido", nombre: "Casco de moto rojo", categoria: "Cascos",
       descripcion: "Casco rojo talla M con visor transparente.",
       ubicacion: "Parqueadero", fecha: "2026-11-08", contacto: "motero07",
-      estado: "activo", fechaResolucion: null },
+      custodia: "", autor: "motero07", estado: "activo",
+      fechaResolucion: null, reclamo: null },
     { id: 5, tipo: "encontrado", nombre: "Carné estudiantil", categoria: "Documentos",
       descripcion: "Carné a nombre de un estudiante ficticio de Sistemas.",
-      ubicacion: "Laboratorios", fecha: "2026-11-07", contacto: "lab_monitor",
-      estado: "devuelto", fechaResolucion: "2026-11-09" },
+      ubicacion: "Laboratorios", fecha: "2026-11-07", contacto: "oficina",
+      custodia: "Caja de seguridad", autor: "oficina", estado: "devuelto",
+      fechaResolucion: "2026-11-09",
+      reclamo: { usuario: "sofia_r", fecha: "2026-11-08", estado: "aprobado", codigo: "4821" } },
     { id: 6, tipo: "perdido", nombre: "Buzo gris con capucha", categoria: "Ropa y accesorios",
       descripcion: "Buzo gris talla L con un logo pequeño en el pecho.",
       ubicacion: "Zonas deportivas", fecha: "2026-11-06", contacto: "corredor3",
-      estado: "devuelto", fechaResolucion: "2026-11-08" },
+      custodia: "", autor: "corredor3", estado: "devuelto",
+      fechaResolucion: "2026-11-08", reclamo: null },
     { id: 7, tipo: "encontrado", nombre: "Billetera café", categoria: "Billeteras o carteras",
       descripcion: "Billetera de cuero café, sin dinero, con una foto.",
-      ubicacion: "Portería", fecha: "2026-11-10", contacto: "porteria1",
-      estado: "activo", fechaResolucion: null }
+      ubicacion: "Portería", fecha: "2026-11-10", contacto: "oficina",
+      custodia: "Caja de seguridad", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null },
+    { id: 8, tipo: "encontrado", nombre: "Calculadora gris", categoria: "Tecnología",
+      descripcion: "Calculadora científica gris encontrada en un pupitre.",
+      ubicacion: "Salones", fecha: "2026-11-10", contacto: "oficina",
+      custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null }
   ];
 }
 
-// Devuelve la lista guardada. La primera vez (no existe la clave) guarda y devuelve la semilla.
-// Si lo guardado está dañado, devuelve una lista vacía para que la app no se rompa.
-function cargar() {
-  var texto = null;
+function semillaNotificaciones() {
+  return [
+    { id: 1, para: "rol:administrador",
+      mensaje: "Nuevo objeto perdido reportado: Casco de moto rojo (motero07).",
+      fecha: "2026-11-08 10:15", leida: false, reporteId: 4 },
+    { id: 2, para: "mate_fan",
+      mensaje: "Apareció un objeto que coincide con tu reporte: Calculadora gris (Tecnología).",
+      fecha: "2026-11-10 16:40", leida: false, reporteId: 8 }
+  ];
+}
+
+// ---------- Ayudas internas ----------
+
+// Lee una clave. Devuelve undefined si localStorage no está disponible y null si la clave no existe.
+function leerClave(clave) {
   try {
-    texto = localStorage.getItem(CLAVE_REPORTES);
+    return localStorage.getItem(clave);
   } catch (e) {
-    return [];
+    return undefined;
   }
-  if (texto === null) {
-    var inicial = semilla();
-    guardar(inicial);
-    return inicial;
+}
+
+function escribirClave(clave, valor) {
+  try {
+    localStorage.setItem(clave, JSON.stringify(valor));
+  } catch (e) {
+    // Sin espacio o sin permiso: no se puede guardar, pero la app sigue funcionando.
   }
+}
+
+// Convierte el texto guardado en una lista de objetos con id numérico (descarta lo dañado).
+function listaDesdeTexto(texto) {
   try {
     var lista = JSON.parse(texto);
     if (!Array.isArray(lista)) {
       return [];
     }
-    // Descarta elementos que no sean reportes (por si alguien dañó lo guardado).
-    return lista.filter(function (r) {
-      return r !== null && typeof r === "object" && typeof r.id === "number";
+    return lista.filter(function (x) {
+      return x !== null && typeof x === "object" && typeof x.id === "number";
     });
   } catch (e) {
     return [];
   }
 }
 
-// Guarda la lista completa de reportes.
-function guardar(lista) {
-  try {
-    localStorage.setItem(CLAVE_REPORTES, JSON.stringify(lista));
-  } catch (e) {
-    // Sin espacio o sin permiso: no se puede guardar, pero la app sigue funcionando.
+// Completa los campos nuevos en reportes guardados con la versión anterior.
+function completarReporte(r) {
+  if (typeof r.autor !== "string") {
+    r.autor = typeof r.contacto === "string" ? r.contacto : "";
   }
+  if (typeof r.custodia !== "string") {
+    r.custodia = "";
+  }
+  if (r.reclamo === undefined || typeof r.reclamo !== "object") {
+    r.reclamo = null;
+  }
+  return r;
 }
 
-// Reemplaza todo lo guardado por los datos de ejemplo y los devuelve.
+// ---------- Reportes ----------
+
+// Devuelve la lista guardada. La primera vez guarda y devuelve la semilla.
+function cargar() {
+  var texto = leerClave(CLAVE_REPORTES);
+  if (texto === undefined) {
+    return [];
+  }
+  if (texto === null) {
+    var inicial = semilla();
+    guardar(inicial);
+    guardarNotificaciones(semillaNotificaciones());
+    return inicial;
+  }
+  return listaDesdeTexto(texto).map(completarReporte);
+}
+
+function guardar(lista) {
+  escribirClave(CLAVE_REPORTES, lista);
+}
+
+// Reemplaza reportes y notificaciones por los datos de ejemplo. No cierra la sesión.
 function restaurarEjemplos() {
   var inicial = semilla();
   guardar(inicial);
+  guardarNotificaciones(semillaNotificaciones());
   return inicial;
+}
+
+// ---------- Notificaciones ----------
+
+function cargarNotificaciones() {
+  var texto = leerClave(CLAVE_NOTIFICACIONES);
+  if (texto === undefined || texto === null) {
+    return [];
+  }
+  return listaDesdeTexto(texto);
+}
+
+function guardarNotificaciones(lista) {
+  escribirClave(CLAVE_NOTIFICACIONES, lista);
+}
+
+// ---------- Sesión ----------
+
+// Devuelve { usuario, rol } o null si nadie ha iniciado sesión.
+function cargarSesion() {
+  var texto = leerClave(CLAVE_SESION);
+  if (texto === undefined || texto === null) {
+    return null;
+  }
+  try {
+    var s = JSON.parse(texto);
+    if (s && typeof s.usuario === "string" && typeof s.rol === "string") {
+      return { usuario: s.usuario, rol: s.rol };
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function guardarSesion(sesion) {
+  escribirClave(CLAVE_SESION, sesion);
+}
+
+function borrarSesion() {
+  try {
+    localStorage.removeItem(CLAVE_SESION);
+  } catch (e) {
+    // Nada que hacer.
+  }
 }

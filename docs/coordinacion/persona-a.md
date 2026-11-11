@@ -1,21 +1,13 @@
 # Coordinación · Persona A (Juan David)
 > Solo la Persona A edita este archivo. `/avance` lo actualiza.
 
-- **Estado:** TRABAJANDO
-- **Actualizado:** 2026-11-11 10:11
+- **Estado:** LIBRE
+- **Actualizado:** 2026-11-11 10:32
 - **Uso de sesión (%):** 67 (semanal 19), reportado a las 10:04.
-- **Fase actual:** F4 Integración (conduce B; yo no edito archivos del proyecto)
-- **Trabajando en:** probar en mi pantalla el flujo de la demo y las entradas malas.
+- **Fase actual:** AMPLIACIÓN (D-015), 10:30 a 11:05; dirijo yo.
+- **Trabajando en:** nada; lógica versión 2 entregada.
 - **Archivos que estoy tocando:** ninguno
-- **Terminé:** texto del reto pegado tal cual en `docs/00`. Flujo de la demo recorrido a mano en mi pantalla antes del selector de rol: funcionó (registrar, filtrar, detalle, marcar devuelto). `index.html` carga con los tres módulos, pinta la semilla y llena los desplegables. **Sin probar aún:** entradas malas en pantalla, 360 px y el selector de rol.
-- **Sigue:** terminar las pruebas de F4 y anotar aquí los errores; en F5 dirijo y corrijo lo mío.
-- **Documentos compartidos que cambié:** `docs/00`, `docs/05` (cierre de F3)
-- **Necesito de la otra persona:** decidir sobre la propuesta de abajo (contacto obligatorio).
-
-## Propuesta para B (hallazgo al comparar con el texto del reto)
-**El reto marca "Alias de contacto" como obligatorio y hoy es opcional.** Como F4 es en un solo PC, no toco nada: o lo aplicas tú ahora, o me autorizas y lo hago yo al iniciar F5 (10:45).
-1. `js/logica.js`, en `validarReporte`: cambiar la condición `d.contacto.length > 40` por `d.contacto.length < 2 || d.contacto.length > 40`, y el mensaje por `"El alias de contacto es obligatorio (entre 2 y 40 caracteres)."` (contiene "contacto", así tu `mostrarErroresFormulario` lo ubica en su campo).
-2. `index.html`, línea 77: quitar "(opcional)" de la etiqueta del alias de contacto.
-3. `docs/03` (fila `contacto`: obligatorio, 2 a 40) y RF-01 de `docs/01`; registrar como decisión nueva en `docs/04`. La semilla ya trae contacto en los 7 reportes.
-
-**Ubicación:** el reto dice "descripción textual del lugar" y usamos una lista de zonas. Propongo dejarlo así (permite filtrar; el lugar exacto cabe en la descripción) y explicarlo en la demo.
+- **Terminé:** contrato versión 2 en `docs/03`, D-015 en `docs/04`, órdenes en `docs/05`, etiqueta de respaldo `v1-basica`; `js/datos.js` y `js/logica.js` reescritos (sesión, reclamos, código, custodia, coincidencias, notificaciones). **Verificación:** página de pruebas en Edge sin ventana, con localStorage real: 88 de 88 pasan (login, permisos por rol, crear, coincidencias, reclamar, rechazar, aprobar, código malo y bueno, notificaciones de cada paso, datos de la versión anterior y JSON dañado). **No probado:** con la pantalla; `ui.js` actual todavía es de la versión 1 y no encaja con esta lógica.
+- **Sigue:** esperar la pantalla nueva de B; a las 11:05 probar el flujo completo con dos usuarios.
+- **Documentos compartidos que cambié:** `docs/03`, `docs/04`, `docs/05`
+- **Necesito de la otra persona:** `/sincro`, leer `docs/03` versión 2 y su orden en `docs/05`, y rehacer la pantalla. **Ojo:** con mi lógica nueva en `main`, la pantalla vieja deja de funcionar (crear y devolver piden sesión) hasta que subas la nueva; la versión que funcionaba está en la etiqueta `v1-basica`. Datos para probar: usuario `mate_fan` ya tiene una coincidencia y una notificación; cualquier usuario con rol administrador ve las de la oficina.
