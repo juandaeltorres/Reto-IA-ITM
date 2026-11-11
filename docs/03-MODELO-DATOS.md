@@ -18,7 +18,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | ubicacion | texto | sí | uno de `UBICACIONES` (dónde se perdió o se encontró) |
 | fecha | texto `AAAA-MM-DD` | sí | fecha válida y no futura |
 | contacto | texto | sí | alias ficticio, 2 a 40 caracteres (D-014) |
-| telefono | texto | no | teléfono de contacto ficticio; si se escribe, 7 a 10 dígitos (se quitan espacios y guiones); vacío `""` si no hay (D-016) |
+| telefono | texto | no | teléfono de contacto ficticio; si se escribe, 7 a 10 dígitos (se quitan espacios y guiones); vacío `""` si no hay (D-017) |
 | custodia | texto | solo si `tipo` es `"encontrado"` | uno de `CUSTODIAS`; en los perdidos va `""` |
 | autor | texto | sí (lo pone `logica.js`) | usuario de la sesión que creó el reporte |
 | estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
@@ -63,7 +63,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 |---|---|
 | `campusRescue.reportes` | lista de reportes |
 | `campusRescue.notificaciones` | lista de notificaciones |
-| `campusRescue.sesion` | sesión actual. **Va en sessionStorage, no en localStorage (D-016):** es propia de cada pestaña, sigue al recargar y se pierde al cerrar la pestaña. Permite tener una pestaña de Administrador y otra de Usuario a la vez, compartiendo los reportes |
+| `campusRescue.sesion` | sesión actual. **Va en sessionStorage, no en localStorage (D-017):** es propia de cada pestaña, sigue al recargar y se pierde al cerrar la pestaña. Permite tener una pestaña de Administrador y otra de Usuario a la vez, compartiendo los reportes |
 
 Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mate_fan`, `motero07` y `corredor3`) y 2 notificaciones. Para probar rápido: entrar como usuario `mate_fan` muestra una coincidencia (la calculadora). Los reportes guardados con la versión anterior se completan solos al cargar (`autor`, `custodia`, `reclamo`).
 
