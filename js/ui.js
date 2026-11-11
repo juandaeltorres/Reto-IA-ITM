@@ -217,6 +217,22 @@ function alEnviarFormulario(evento) {
   mostrarErrores([]);
 
   const datos = leerFormulario();
+  el("error-foto").textContent = "";
+
+  // Foto (D-018): primero se reduce (es asíncrono) y después se sigue con el envío.
+  // Sin foto, reducirFoto responde de inmediato con foto "".
+  reducirFoto(el("campo-foto").files[0], function (res) {
+    if (!res.ok) {
+      el("error-foto").textContent = res.errores[0];
+      return;
+    }
+    datos.foto = res.foto;
+    continuarEnvio(datos);
+  });
+}
+
+// Segunda parte del envío: valida, pregunta por duplicados y guarda
+function continuarEnvio(datos) {
   const errores = validarReporte(datos);
   if (errores.length > 0) {
     mostrarErroresFormulario(errores);
@@ -414,6 +430,14 @@ function mostrarDetalle(id) {
   agregarFila(detalle, "Fecha", reporte.fecha);
   agregarFila(detalle, "Contacto", reporte.contacto || "(sin alias)");
   if (reporte.telefono) agregarFila(detalle, "Teléfono", reporte.telefono);
+  // Foto (D-018): solo si el reporte la tiene
+  if (reporte.foto) {
+    const foto = document.createElement("img");
+    foto.src = reporte.foto;
+    foto.alt = "Foto de " + reporte.nombre;
+    foto.className = "foto-detalle";
+    detalle.appendChild(foto);
+  }
   if (reporte.tipo === "encontrado") agregarFila(detalle, "Lugar de custodia", reporte.custodia || "(sin dato)");
   if (esAdministrador) agregarFila(detalle, "Reportado por", reporte.autor);
   agregarFila(detalle, "Estado", reporte.estado === "devuelto" ? "Devuelto" : "Activo");

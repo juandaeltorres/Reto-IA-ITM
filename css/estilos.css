@@ -333,3 +333,5 @@ textarea { resize: vertical; min-height: 84px; }
 .desplegable[open] summary::after { transform: rotate(-135deg); }
 .desplegable[open] summary { margin-bottom: 14px; }
 .desplegable summary:focus-visible { outline: 3px solid var(--color-secundario); outline-offset: 4px; border-radius: 6px; }
+/* Foto del reporte en el detalle (D-018) */
+.foto-detalle { display: block; max-width: 100%; max-height: 260px; margin: 10px 0; border-radius: 8px; border: 1px solid var(--color-acento); }
