@@ -307,3 +307,29 @@ textarea { resize: vertical; min-height: 84px; }
   * { transition: none !important; }
   .tarjeta:hover { transform: none; }
 }
+
+/* ===== Menú desplegable de filtros (details/summary, sin JavaScript) ===== */
+.desplegable summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.desplegable summary::-webkit-details-marker { display: none; }
+.desplegable summary h2 { margin: 0; }
+/* Flecha que gira al abrir */
+.desplegable summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-right: 3px solid var(--color-principal);
+  border-bottom: 3px solid var(--color-principal);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+  margin-right: 4px;
+}
+.desplegable[open] summary::after { transform: rotate(-135deg); }
+.desplegable[open] summary { margin-bottom: 14px; }
+.desplegable summary:focus-visible { outline: 3px solid var(--color-secundario); outline-offset: 4px; border-radius: 6px; }
