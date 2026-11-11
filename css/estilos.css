@@ -5,6 +5,10 @@
   --color-texto: #1f2937;
   --color-suave: #6b7280;
   --color-principal: #1d4ed8;
+  --color-secundario: #f9a825;
+  --color-exito: #2e7d32;
+  --color-exito-fondo: #e8f5e9;
+  --color-aviso-fondo: #fff8e1;
   --color-borde: #d1d5db;
   --color-error: #c62828;
   --color-error-fondo: #fdecea;
@@ -16,7 +20,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
   background: var(--color-fondo);
   color: var(--color-texto);
   line-height: 1.4;
@@ -29,7 +33,9 @@ body {
   padding: 16px;
   text-align: center;
 }
+.encabezado { border-bottom: 4px solid var(--color-secundario); }
 .encabezado h1 { margin: 0; font-size: 1.6rem; }
+.logo { font-size: 1.4rem; }
 .encabezado p { margin: 4px 0 0; font-size: 0.9rem; }
 
 /* ===== Contenedor: una columna en celular, dos en pantalla ancha ===== */
@@ -124,9 +130,9 @@ input:focus, select:focus, textarea:focus {
 
 /* ===== Aviso de éxito (verde) ===== */
 #avisos.exito {
-  background: #e8f5e9;
-  border-color: #2e7d32;
-  color: #2e7d32;
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito);
+  color: var(--color-exito);
 }
 #avisos p { margin: 2px 0; }
 
@@ -134,8 +140,8 @@ input:focus, select:focus, textarea:focus {
 .pregunta {
   margin-top: 12px;
   padding: 10px;
-  background: #fff8e1;
-  border: 1px solid #f9a825;
+  background: var(--color-aviso-fondo);
+  border: 1px solid var(--color-secundario);
   border-radius: var(--radio);
 }
 .pregunta[hidden] { display: none; }
