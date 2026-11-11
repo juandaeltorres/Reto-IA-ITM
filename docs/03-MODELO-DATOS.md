@@ -17,7 +17,7 @@ Una sola entidad: `Reporte`. `tipo` y `estado` son campos separados (D-009).
 | | estado | texto | sí (lo pone `logica.js`) | `"activo"` al crear; `"devuelto"` al resolver |
 | | fechaResolucion | texto `AAAA-MM-DD` o `null` | no | `null` mientras esté activo; fecha de hoy al marcar devuelto |
 
-**Duplicado:** no se guarda un reporte si ya hay uno **activo** con el mismo `tipo`, `nombre` (sin importar mayúsculas), `ubicacion` y `fecha`.
+**Posible duplicado (D-011):** hay posible duplicado si ya existe un reporte **activo** con el mismo `tipo`, `nombre` (sin importar mayúsculas), `ubicacion` y `fecha`. **No se rechaza:** antes de guardar, la pantalla pregunta "Ya tienes un reporte activo parecido. ¿Deseas agregar un reporte nuevo o modificar el anterior?" (puede ser otro objeto, por ejemplo el segundo zapato). Según la respuesta, `ui.js` llama a `crearReporte` o a `actualizarReporte`.
 
 **Listas fijas** (constantes globales en `logica.js`; `ui.js` las usa para llenar los desplegables):
 - `CATEGORIAS`: Tecnología, Ropa y accesorios, Bolsos y mochilas, Llaves, Cascos, Billeteras o carteras, Documentos, Otro.
@@ -69,8 +69,10 @@ Reglas generales:
 | datos.js | guardar(lista) | lista de reportes | — | |
 | datos.js | restaurarEjemplos() | — | lista (la semilla) | reemplaza todo lo guardado por la semilla |
 | logica.js | CATEGORIAS, UBICACIONES | — | listas de textos | |
-| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto` (textos del formulario) | lista de mensajes de error (vacía si todo está bien) | campo vacío, largo inválido, valor fuera de lista, fecha inválida o futura, duplicado |
-| logica.js | crearReporte(datos) | el mismo objeto de `validarReporte` | Resultado | los de `validarReporte`; si falla, no guarda nada |
+| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto` (textos del formulario) | lista de mensajes de error (vacía si todo está bien) | campo vacío, largo inválido, valor fuera de lista, fecha inválida o futura (ya **no** revisa duplicados) |
+| logica.js | buscarDuplicado(datos) | el mismo objeto de `validarReporte` | el reporte activo parecido, o `null` si no hay | nunca falla. `ui.js` la llama **antes** de `crearReporte`, solo si `validarReporte` no dio errores |
+| logica.js | crearReporte(datos) | el mismo objeto de `validarReporte` | Resultado | los de `validarReporte`; si falla, no guarda nada. Guarda aunque haya un parecido: preguntar es tarea de `ui.js` |
+| logica.js | actualizarReporte(id, datos) | número y el mismo objeto de `validarReporte` | Resultado | los de `validarReporte`, "El reporte no existe" o "No se puede modificar un reporte devuelto". Conserva `id`, `estado` y `fechaResolucion` |
 | logica.js | listarReportes(filtros) | objeto `{ estado, tipo, categoria, ubicacion }`; un campo vacío `""` o ausente significa "todos" | lista filtrada, del más reciente al más antiguo por `fecha` | nunca falla; sin coincidencias devuelve lista vacía |
 | logica.js | obtenerReporte(id) | número | reporte o `null` | `null` si no existe |
 | logica.js | marcarDevuelto(id) | número | Resultado | "El reporte no existe" o "El reporte ya estaba devuelto" |
@@ -81,4 +83,4 @@ Reglas generales:
 
 Las funciones de `ui.js` son internas de la Persona B: puede cambiarlas sin avisar. Las de `datos.js` y `logica.js` son el contrato.
 
-**Congelado:** SÍ (2026-11-11, F2). Si cambia después de congelarlo: registrar en `04-DECISIONES.md` y avisar en tu archivo de coordinación.
+**Congelado:** SÍ (2026-11-11, F2; cambio D-011 a las 09:10: duplicados con pregunta). Si cambia después de congelarlo: registrar en `04-DECISIONES.md` y avisar en tu archivo de coordinación.
