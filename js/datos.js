@@ -80,10 +80,48 @@ function escribirClave(clave, valor) {
   // Devuelve true si se guardó y false si no (sin espacio o sin permiso). La app no se rompe.
   try {
     localStorage.setItem(clave, JSON.stringify(valor));
+    recordarFirma();
     return true;
   } catch (e) {
     return false;
   }
+}
+
+// ---------- Aviso de cambios hechos en otra pestaña ----------
+// Cada segundo se compara lo guardado con lo último que vio esta pestaña.
+// Si otra pestaña cambió los reportes o las notificaciones, se lanza el evento "storage"
+// en esta ventana, que es el que la pantalla (ui.js) escucha para repintarse.
+// Se hace así porque, al abrir el archivo con doble clic, el navegador no siempre
+// avisa solo de los cambios entre pestañas.
+
+var firmaDatos = null;
+
+function calcularFirma() {
+  return String(leerClave(CLAVE_REPORTES)) + "|" + String(leerClave(CLAVE_NOTIFICACIONES));
+}
+
+// Anota el estado actual como "ya visto" (se llama tras cada guardado propio).
+function recordarFirma() {
+  firmaDatos = calcularFirma();
+}
+
+function revisarCambiosExternos() {
+  var actual = calcularFirma();
+  if (actual !== firmaDatos) {
+    firmaDatos = actual;
+    window.dispatchEvent(new Event("storage"));
+  }
+}
+
+if (typeof window !== "undefined") {
+  recordarFirma();
+  // Si el navegador sí avisa, se anota para no repintar dos veces.
+  window.addEventListener("storage", function (evento) {
+    if (evento.isTrusted) {
+      recordarFirma();
+    }
+  });
+  setInterval(revisarCambiosExternos, 1000);
 }
 
 // Convierte el texto guardado en una lista de objetos con id numérico (descarta lo dañado).

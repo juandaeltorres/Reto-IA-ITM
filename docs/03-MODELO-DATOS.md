@@ -71,6 +71,7 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 ## Contrato entre módulos
 - Sin `import`/`export`: funciones globales. Orden en `index.html`: `js/datos.js`, `js/logica.js`, `js/ui.js`.
 - Solo `datos.js` toca localStorage; `ui.js` solo llama a `logica.js` y a `restaurarEjemplos()`.
+- **Sincronización entre pestañas:** `datos.js` revisa cada segundo si otra pestaña cambió los reportes o las notificaciones y, si es así, lanza el evento `storage` en la ventana. `ui.js` solo tiene que escuchar `window.addEventListener("storage", ...)` y repintar (ya lo hace). Los guardados propios no lo disparan.
 - `logica.js` lee la sesión por dentro: **no hay que pasarle el usuario**. Sin sesión, las funciones que guardan devuelven el error "Debes iniciar sesión."
 - "Resultado" = `{ ok, errores, reporte }` (`errores` es una lista de textos en español).
 
