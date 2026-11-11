@@ -22,6 +22,6 @@ Ideas del equipo para Campus Rescue (no vienen del texto del reto):
 - **Roles:** Administrador (personal de objetos perdidos, ve y gestiona todo) y Usuario (estudiante o personal). Login simulado con selector de rol, sin contraseñas.
 - **Lugares de custodia:** Oficina de objetos perdidos, Portería, En manos de un estudiante, Otro (texto libre).
 - **Categorías:** Tecnología, Ropa y accesorios, Bolsos y mochilas, Llaves, Cascos, Billeteras o carteras, Documentos, Otro.
-- **Estados:** Perdido, Encontrado (en custodia), Devuelto.
+- **Tipo y estado (D-009):** el tipo es Perdido o Encontrado; el estado es Activo o Devuelto. "En custodia" pasa a ser el lugar de custodia (S).
 - **Sin backend:** no hay correos reales; las notificaciones son dentro de la app.
 - **Datos personales ficticios.**

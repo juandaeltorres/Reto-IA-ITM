@@ -12,3 +12,4 @@
 | D-007 | 11-nov, F1 | MVP = flujo exigido por el reto; roles, código de entrega y notificaciones solo si sobra tiempo | hacer todo desde el inicio | quedan 3 h 20 min | A y B |
 | D-008 | 11-nov, F1 | Se programa hasta las 11:30; colchón de 11:30 a 12:00. Plan de tiempos de F2 a F6 en `docs/05` | cerrar F6 a las 11:40 (propuesta inicial de B) | límite de tiempo para programar | A |
 | D-009 | 11-nov, F2 | `tipo` (perdido/encontrado) y `estado` (activo/devuelto) son campos separados; "En custodia" va como lugar de custodia (S) | tres estados mezclados de `docs/00` | evita duplicar combinaciones y simplifica filtros | B (A debe confirmar) |
+| D-010 | 11-nov, F2 | A confirma D-009. `docs/03` congelado: una entidad `Reporte`, `ubicacion` como una sola lista de zonas (sin sedes), funciones globales sin `import`/`export` | campo sede + zona; módulos ES | sedes es S (RF-06); los módulos no cargan al abrir con doble clic | A |
