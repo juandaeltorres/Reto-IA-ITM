@@ -44,6 +44,9 @@ function limpiarDatos(datos) {
     ubicacion: texto(d.ubicacion),
     fecha: texto(d.fecha),
     contacto: texto(d.contacto),
+    // Teléfono: se guarda solo con números (se quitan espacios y guiones).
+    // Si empieza por "-" (número negativo) se deja igual para que la validación lo rechace.
+    telefono: /^\d/.test(texto(d.telefono)) ? texto(d.telefono).replace(/[\s-]/g, "") : texto(d.telefono),
     custodia: texto(d.custodia)
   };
 }
@@ -225,6 +228,10 @@ function validarReporte(datos) {
   if (d.contacto.length < 2 || d.contacto.length > 40) {
     errores.push("El alias de contacto es obligatorio (entre 2 y 40 caracteres).");
   }
+  // El teléfono es opcional; si se escribe, deben ser entre 7 y 10 números (ficticio).
+  if (d.telefono !== "" && !/^\d{7,10}$/.test(d.telefono)) {
+    errores.push("El teléfono debe tener entre 7 y 10 dígitos (solo números).");
+  }
   if (d.tipo === "encontrado" && CUSTODIAS.indexOf(d.custodia) === -1) {
     errores.push("Elige el lugar de custodia del objeto encontrado.");
   }
@@ -278,6 +285,7 @@ function crearReporte(datos) {
     ubicacion: d.ubicacion,
     fecha: d.fecha,
     contacto: d.contacto,
+    telefono: d.telefono,
     custodia: d.tipo === "encontrado" ? d.custodia : "",
     autor: sesion.usuario,
     estado: "activo",
@@ -349,6 +357,7 @@ function actualizarReporte(id, datos) {
   r.ubicacion = d.ubicacion;
   r.fecha = d.fecha;
   r.contacto = d.contacto;
+  r.telefono = d.telefono;
   r.custodia = d.tipo === "encontrado" ? d.custodia : "";
   guardar(lista);
   return resultadoOk(r);

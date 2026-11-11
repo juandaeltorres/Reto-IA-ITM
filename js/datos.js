@@ -12,43 +12,43 @@ function semilla() {
   return [
     { id: 1, tipo: "encontrado", nombre: "Mochila negra", categoria: "Bolsos y mochilas",
       descripcion: "Mochila negra con un llavero rojo y cuadernos adentro.",
-      ubicacion: "Biblioteca", fecha: "2026-11-09", contacto: "oficina",
+      ubicacion: "Biblioteca", fecha: "2026-11-09", contacto: "oficina", telefono: "6040000000",
       custodia: "Estantería", autor: "oficina", estado: "activo",
       fechaResolucion: null, reclamo: null },
     { id: 2, tipo: "perdido", nombre: "Calculadora científica", categoria: "Tecnología",
       descripcion: "Calculadora gris con una calcomanía de estrella atrás.",
-      ubicacion: "Salones", fecha: "2026-11-10", contacto: "mate_fan",
+      ubicacion: "Salones", fecha: "2026-11-10", contacto: "mate_fan", telefono: "3000000001",
       custodia: "", autor: "mate_fan", estado: "activo",
       fechaResolucion: null, reclamo: null },
     { id: 3, tipo: "encontrado", nombre: "Llaves con llavero azul", categoria: "Llaves",
       descripcion: "Tres llaves y un llavero azul en forma de balón.",
-      ubicacion: "Cafetería", fecha: "2026-11-10", contacto: "oficina",
+      ubicacion: "Cafetería", fecha: "2026-11-10", contacto: "oficina", telefono: "6040000000",
       custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
       fechaResolucion: null, reclamo: null },
     { id: 4, tipo: "perdido", nombre: "Casco de moto rojo", categoria: "Cascos",
       descripcion: "Casco rojo talla M con visor transparente.",
-      ubicacion: "Parqueadero", fecha: "2026-11-08", contacto: "motero07",
+      ubicacion: "Parqueadero", fecha: "2026-11-08", contacto: "motero07", telefono: "3000000002",
       custodia: "", autor: "motero07", estado: "activo",
       fechaResolucion: null, reclamo: null },
     { id: 5, tipo: "encontrado", nombre: "Carné estudiantil", categoria: "Documentos",
       descripcion: "Carné a nombre de un estudiante ficticio de Sistemas.",
-      ubicacion: "Laboratorios", fecha: "2026-11-07", contacto: "oficina",
+      ubicacion: "Laboratorios", fecha: "2026-11-07", contacto: "oficina", telefono: "6040000000",
       custodia: "Caja de seguridad", autor: "oficina", estado: "devuelto",
       fechaResolucion: "2026-11-09",
       reclamo: { usuario: "sofia_r", fecha: "2026-11-08", estado: "aprobado", codigo: "4821" } },
     { id: 6, tipo: "perdido", nombre: "Buzo gris con capucha", categoria: "Ropa y accesorios",
       descripcion: "Buzo gris talla L con un logo pequeño en el pecho.",
-      ubicacion: "Zonas deportivas", fecha: "2026-11-06", contacto: "corredor3",
+      ubicacion: "Zonas deportivas", fecha: "2026-11-06", contacto: "corredor3", telefono: "3000000003",
       custodia: "", autor: "corredor3", estado: "devuelto",
       fechaResolucion: "2026-11-08", reclamo: null },
     { id: 7, tipo: "encontrado", nombre: "Billetera café", categoria: "Billeteras o carteras",
       descripcion: "Billetera de cuero café, sin dinero, con una foto.",
-      ubicacion: "Portería", fecha: "2026-11-10", contacto: "oficina",
+      ubicacion: "Portería", fecha: "2026-11-10", contacto: "oficina", telefono: "6040000000",
       custodia: "Caja de seguridad", autor: "oficina", estado: "activo",
       fechaResolucion: null, reclamo: null },
     { id: 8, tipo: "encontrado", nombre: "Calculadora gris", categoria: "Tecnología",
       descripcion: "Calculadora científica gris encontrada en un pupitre.",
-      ubicacion: "Salones", fecha: "2026-11-10", contacto: "oficina",
+      ubicacion: "Salones", fecha: "2026-11-10", contacto: "oficina", telefono: "6040000000",
       custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
       fechaResolucion: null, reclamo: null }
   ];
@@ -107,6 +107,9 @@ function completarReporte(r) {
   if (typeof r.custodia !== "string") {
     r.custodia = "";
   }
+  if (typeof r.telefono !== "string") {
+    r.telefono = "";
+  }
   if (r.reclamo === undefined || typeof r.reclamo !== "object") {
     r.reclamo = null;
   }
@@ -158,10 +161,20 @@ function guardarNotificaciones(lista) {
 
 // ---------- Sesión ----------
 
-// Devuelve { usuario, rol } o null si nadie ha iniciado sesión.
+// La sesión se guarda en sessionStorage: es propia de cada pestaña.
+// Así se puede tener una pestaña como Administrador y otra como Usuario al mismo tiempo,
+// mientras los reportes y las notificaciones (localStorage) se comparten entre las dos.
+// La sesión sigue al recargar la pestaña y se pierde al cerrarla.
+
+// Devuelve { usuario, rol } o null si nadie ha iniciado sesión en esta pestaña.
 function cargarSesion() {
-  var texto = leerClave(CLAVE_SESION);
-  if (texto === undefined || texto === null) {
+  var texto = null;
+  try {
+    texto = sessionStorage.getItem(CLAVE_SESION);
+  } catch (e) {
+    return null;
+  }
+  if (texto === null) {
     return null;
   }
   try {
@@ -176,12 +189,16 @@ function cargarSesion() {
 }
 
 function guardarSesion(sesion) {
-  escribirClave(CLAVE_SESION, sesion);
+  try {
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+  } catch (e) {
+    // Sin permiso: no se puede guardar la sesión.
+  }
 }
 
 function borrarSesion() {
   try {
-    localStorage.removeItem(CLAVE_SESION);
+    sessionStorage.removeItem(CLAVE_SESION);
   } catch (e) {
     // Nada que hacer.
   }
