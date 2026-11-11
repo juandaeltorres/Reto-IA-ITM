@@ -4,7 +4,7 @@
 | Fase | Dirige | Min | Modo | Persona A | Persona B | Entregable | Criterio de salida | Estado |
 |---|---|---|---|---|---|---|---|---|
 | F1 Análisis y ruta | A | 55 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | HECHA 09:02 (pendiente menor: A pega el texto del reto en 00) |
-| F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | pendiente |
+| F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | EN CURSO desde 09:03 (PARALELO) |
 | F3 Construcción | A | 75 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
 | F4 Integración | B | 20 | UN SOLO PC (B integra; A no modifica archivos del proyecto) | prueba en su pantalla y anota los errores en su archivo de coordinación | une los módulos | flujo principal de punta a punta | la demo básica corre y los datos sobreviven a recargar | pendiente |
 | F5 Verificación y pulido | A | 30 | PARALELO | pruebas de lógica y datos; corrige lo suyo | pruebas de UI y errores de entrada; corrige lo suyo | lista de pruebas pasadas; `/ejemplo` completos | los 3 ejemplos registrados y errores comunes cubiertos | pendiente |
@@ -28,9 +28,9 @@
 Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué recortar y lo registra en `04-DECISIONES.md`.
 
 ## Órdenes de la fase actual (las escribe quien dirige)
-- **Fase:** [..]  ·  **Modo:** [PARALELO / UN SOLO PC (conduce X)]
-- **Persona A:** [tarea · archivos · entregable · cómo se verifica]
-- **Persona B:** [tarea · archivos · entregable · cómo se verifica]
+- **Fase:** F2 Diseño (09:03 a 09:10, plan 08:55 a 09:10)  ·  **Modo:** PARALELO (archivos distintos; A define el contrato y B solo lo lee)
+- **Persona A:** completar `docs/03-MODELO-DATOS.md` con una sola entidad `Reporte`: campos de `docs/01` RF-01, tipo (perdido/encontrado) y estado (activo/devuelto) separados (D-009), clave de localStorage, JSON de ejemplo, semilla de 6 a 8 reportes ficticios y firmas de `datos.js`, `logica.js` y `ui.js`. Archivos: solo `docs/03` y `docs/00` (pegar el reto). Entregable: 03 marcado "Congelado: SÍ". Verificación: B lo lee y avisa en su archivo si algo no le cuadra.
+- **Persona B:** esqueleto de pantalla (sin lógica): `index.html` y `css/estilos.css` con formulario de reporte, filtros (tipo, categoría, ubicación), lista con pestañas Activos/Resueltos y vista de detalle; listas desplegables para categoría y ubicación. Archivos: solo `index.html` y `css/estilos.css`. Entregable: se abre con doble clic y se ven todas las secciones. Verificación: abrirlo en el navegador y revisar que el formulario, los filtros y las dos listas aparecen. Sonnet es suficiente.
 
 ## Control de uso (se llena al cierre de cada fase)
 | Cierre de | Uso de sesión A (%) | Uso de sesión B (%) | Decisión |
