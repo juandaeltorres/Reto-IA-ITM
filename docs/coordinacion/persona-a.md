@@ -2,10 +2,10 @@
 > Solo la Persona A edita este archivo. `/avance` lo actualiza.
 
 - **Estado:** LIBRE
-- **Actualizado:** 2026-11-11 11:13
+- **Actualizado:** 2026-11-11 11:21
 - **Uso de sesión (%):** 8 (semanal 23). Bajó frente al 67 de las 10:04: la sesión se restableció.
-- **Fase actual:** AMPLIACIÓN (D-015), 10:30 a 11:05; dirijo yo.
-- **Trabajando en:** nada; lógica versión 2 entregada.
+- **Fase actual:** F6 (entrega y demo). Se dejó de programar funciones a las 11:13.
+- **Trabajando en:** nada; README, ejemplos y `docs/05` al día. Falta ensayar la demo a mano con dos pestañas.
 - **Archivos que estoy tocando:** ninguno. **Aviso para B (11:13):** agregué en `js/ui.js` los botones "No es mío" (Usuario), "Cancelar reclamo" (Administrador, reclamo aprobado) y "Reabrir (se cerró por error)" (función `pintarReabrir`). **Aviso de las 11:06:** agregué en `js/ui.js` la función `pintarSugerencia` (lista de perdidos y botón "Avisar a este usuario" en el detalle del Administrador) y `sugerirCoincidencia` en la lógica. **Aviso de las 11:03:** por pedido de Juan volví a editar `index.html`, `js/ui.js` y `css/estilos.css`: el formulario y las cinco listas van dentro de `<details class="desplegable">` (cerrados al entrar), con un `<span class="resumen" id="resumen-...">` que `pintarLista` llena con la cantidad y el más reciente. Haz `/sincro` antes de editar. **Aviso anterior:** a las 10:57 edité tus archivos `index.html`, `js/ui.js` y `css/estilos.css` para la foto (D-018), con permiso de Juan: campo `campo-foto` y `error-foto`, `alEnviarFormulario` ahora llama `reducirFoto` y sigue en `continuarEnvio(datos)`, imagen `.foto-detalle` en el detalle. Haz `/sincro` antes de seguir editándolos. La foto y la sincronización entre pestañas (ya la hace `datos.js`) quedan resueltas: no las rehagas.
 - **Terminé:** contrato versión 2 en `docs/03`, D-015 en `docs/04`, órdenes en `docs/05`, etiqueta de respaldo `v1-basica`; `js/datos.js` y `js/logica.js` reescritos (sesión, reclamos, código, custodia, coincidencias, notificaciones). **Verificación:** página de pruebas en Edge sin ventana, con localStorage real: 88 de 88 pasan (login, permisos por rol, crear, coincidencias, reclamar, rechazar, aprobar, código malo y bueno, notificaciones de cada paso, datos de la versión anterior y JSON dañado). **No probado:** con la pantalla; `ui.js` actual todavía es de la versión 1 y no encaja con esta lógica.
 - **Sigue:** esperar la pantalla nueva de B; a las 11:05 probar el flujo completo con dos usuarios.

@@ -20,8 +20,15 @@ Al abrir la página aparece el inicio de sesión. Escribe cualquier usuario (2 a
 
 | Rol | Qué puede hacer |
 |---|---|
-| **Usuario** (perdió algo) | Reportar objetos perdidos, ver solo sus reportes y las coincidencias, reclamar un objeto, ver su código de verificación y marcar "Ya lo recuperé" |
-| **Administrador** (oficina de objetos perdidos) | Registrar objetos encontrados con su lugar de custodia, ver todo con filtros, aprobar o rechazar reclamos y entregar pidiendo el código |
+| **Usuario** (perdió algo) | Reportar objetos perdidos (con foto opcional), ver solo sus reportes y las coincidencias, reclamar un objeto o decir "No es mío", ver su código de verificación y marcar "Ya lo recuperé" |
+| **Administrador** (oficina de objetos perdidos) | Registrar objetos encontrados con su lugar de custodia, ver todo con filtros, avisar a un usuario de una posible coincidencia, aprobar o rechazar reclamos, entregar pidiendo el código y descargar los reportes (Excel) |
+
+Una **coincidencia** es un objeto encontrado de la misma categoría que algo que el usuario perdió, o uno que la oficina le sugirió con **Avisar a este usuario**.
+
+### Si el objeto no corresponde
+- El Usuario pulsa **No es mío**: el objeto sale de sus coincidencias y, si lo había reclamado, el reclamo se retira.
+- El Administrador puede **Rechazar** un reclamo pendiente o **Cancelar reclamo** si ya lo había aprobado (el código deja de servir).
+- Un reporte cerrado por error se recupera con **Reabrir (se cerró por error)** en su detalle.
 
 Cuentas listas para probar (los datos de ejemplo ya las tienen):
 - Usuario `mate_fan`: tiene una coincidencia (la calculadora) y una notificación.
@@ -49,6 +56,7 @@ Los campos vacíos, nombres o descripciones fuera de rango, fechas futuras, valo
 index.html         pantallas (login, Usuario, Administrador)
 css/estilos.css    estilos con la identidad del ITM
 img/logo-itm.png   logo
+js/fotos-ejemplo.js fotos de los datos de ejemplo
 js/datos.js        guardado en localStorage y datos de ejemplo
 js/logica.js       reglas, validaciones, reclamos, coincidencias y notificaciones
 js/ui.js           pantalla, eventos y mensajes de error
@@ -64,7 +72,9 @@ La primera versión (sin inicio de sesión, solo reportar, filtrar y marcar devu
 - La contraseña no se verifica y no hay servidor: cualquiera que abra la página puede entrar con cualquier rol. Es una simulación.
 - Los datos viven en el navegador: otro navegador u otro equipo no los ve, y borrar los datos del sitio los elimina.
 - No hay correos reales; las notificaciones son solo dentro de la app.
-- Fuera de esta versión: foto del objeto y evidencia de entrega.
+- La coincidencia automática solo compara la categoría; para lo demás está el aviso manual del Administrador.
+- Las fotos se reducen a 400 px para que quepan en el navegador; si se llena el espacio, la app avisa y no guarda.
+- Fuera de esta versión: evidencia de entrega.
 
 ## Equipo
 Persona A (Juan David) y Persona B (Sara), Tecnología en Desarrollo de Software, ITM. Trabajo hecho con Claude Code, GitHub y VS Code.
