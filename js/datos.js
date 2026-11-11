@@ -77,10 +77,12 @@ function leerClave(clave) {
 }
 
 function escribirClave(clave, valor) {
+  // Devuelve true si se guardó y false si no (sin espacio o sin permiso). La app no se rompe.
   try {
     localStorage.setItem(clave, JSON.stringify(valor));
+    return true;
   } catch (e) {
-    // Sin espacio o sin permiso: no se puede guardar, pero la app sigue funcionando.
+    return false;
   }
 }
 
@@ -110,6 +112,9 @@ function completarReporte(r) {
   if (typeof r.telefono !== "string") {
     r.telefono = "";
   }
+  if (typeof r.foto !== "string") {
+    r.foto = "";
+  }
   if (r.reclamo === undefined || typeof r.reclamo !== "object") {
     r.reclamo = null;
   }
@@ -125,7 +130,7 @@ function cargar() {
     return [];
   }
   if (texto === null) {
-    var inicial = semilla();
+    var inicial = semilla().map(completarReporte);
     guardar(inicial);
     guardarNotificaciones(semillaNotificaciones());
     return inicial;
@@ -133,13 +138,14 @@ function cargar() {
   return listaDesdeTexto(texto).map(completarReporte);
 }
 
+// Guarda la lista. Devuelve false si no hubo espacio (puede pasar con fotos muy pesadas).
 function guardar(lista) {
-  escribirClave(CLAVE_REPORTES, lista);
+  return escribirClave(CLAVE_REPORTES, lista);
 }
 
 // Reemplaza reportes y notificaciones por los datos de ejemplo. No cierra la sesión.
 function restaurarEjemplos() {
-  var inicial = semilla();
+  var inicial = semilla().map(completarReporte);
   guardar(inicial);
   guardarNotificaciones(semillaNotificaciones());
   return inicial;

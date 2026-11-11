@@ -19,6 +19,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | fecha | texto `AAAA-MM-DD` | sí | fecha válida y no futura |
 | contacto | texto | sí | alias ficticio, 2 a 40 caracteres (D-014) |
 | telefono | texto | no | teléfono de contacto ficticio; si se escribe, 7 a 10 dígitos (se quitan espacios y guiones); vacío `""` si no hay (D-017) |
+| foto | texto | no | imagen reducida como texto `data:image/...` (máximo 200 000 caracteres), o `""` si no hay (D-018). Se obtiene con `reducirFoto` |
 | custodia | texto | solo si `tipo` es `"encontrado"` | uno de `CUSTODIAS`; en los perdidos va `""` |
 | autor | texto | sí (lo pone `logica.js`) | usuario de la sesión que creó el reporte |
 | estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
@@ -82,7 +83,8 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 | logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía |
 | logica.js | obtenerSesion() | — | `{ usuario, rol }` o `null` | para decidir qué pantalla mostrar al cargar |
 | logica.js | cerrarSesion() | — | — | |
-| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto`, `telefono`, `custodia` | lista de mensajes | cada mensaje nombra su campo; `custodia` solo se exige en encontrados |
+| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto`, `telefono`, `foto`, `custodia` | lista de mensajes | cada mensaje nombra su campo; `custodia` solo se exige en encontrados |
+| logica.js | reducirFoto(archivo, alTerminar) | el archivo de un `<input type="file">` y una función | nada; al terminar llama `alTerminar({ ok, errores, foto })` | **asíncrona**. Reduce a 400 px. Sin archivo: `ok` con `foto` `""`. Si no es imagen: error. Poner `res.foto` en `datos.foto` antes de `crearReporte` |
 | logica.js | buscarDuplicado(datos) | el mismo objeto | reporte parecido o `null` | solo entre los reportes del usuario en sesión |
 | logica.js | crearReporte(datos) | el mismo objeto | Resultado | los de validar; "Como usuario solo puedes reportar objetos perdidos."; crea las notificaciones |
 | logica.js | actualizarReporte(id, datos) | número y objeto | Resultado | no existe; devuelto; solo el autor o el Administrador |

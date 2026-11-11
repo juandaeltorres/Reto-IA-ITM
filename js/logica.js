@@ -22,6 +22,11 @@ var CUSTODIAS = ["Mostrador de la oficina", "Estantería", "Caja de seguridad", 
 var PARA_ADMIN = "rol:administrador";
 
 var ERROR_SIN_SESION = "Debes iniciar sesión.";
+var ERROR_SIN_ESPACIO = "No se pudo guardar: el navegador se quedó sin espacio. Intenta sin foto o restaura los ejemplos.";
+
+// Foto: lado máximo en pixeles al reducirla y largo máximo del texto guardado.
+var FOTO_LADO = 400;
+var FOTO_MAXIMO = 200000;
 
 // ==================== Ayudas internas ====================
 
@@ -47,7 +52,9 @@ function limpiarDatos(datos) {
     // Teléfono: se guarda solo con números (se quitan espacios y guiones).
     // Si empieza por "-" (número negativo) se deja igual para que la validación lo rechace.
     telefono: /^\d/.test(texto(d.telefono)) ? texto(d.telefono).replace(/[\s-]/g, "") : texto(d.telefono),
-    custodia: texto(d.custodia)
+    custodia: texto(d.custodia),
+    // Foto: texto "data:image/..." ya reducido (ver reducirFoto), o "" si no hay.
+    foto: typeof d.foto === "string" ? d.foto.trim() : ""
   };
 }
 
@@ -235,6 +242,10 @@ function validarReporte(datos) {
   if (d.tipo === "encontrado" && CUSTODIAS.indexOf(d.custodia) === -1) {
     errores.push("Elige el lugar de custodia del objeto encontrado.");
   }
+  // La foto es opcional; si viene, debe ser una imagen reducida.
+  if (d.foto !== "" && (!/^data:image\/(jpeg|png|webp);base64,/.test(d.foto) || d.foto.length > FOTO_MAXIMO)) {
+    errores.push("La foto no es válida o es muy pesada. Usa una imagen más pequeña.");
+  }
   return errores;
 }
 
@@ -286,12 +297,19 @@ function crearReporte(datos) {
     fecha: d.fecha,
     contacto: d.contacto,
     telefono: d.telefono,
+    foto: d.foto,
     custodia: d.tipo === "encontrado" ? d.custodia : "",
     autor: sesion.usuario,
     estado: "activo",
     fechaResolucion: null,
     reclamo: null
   };
+
+  // Primero se guarda; si no hay espacio (foto pesada), no se avisa a nadie.
+  var listaNueva = lista.concat([reporte]);
+  if (guardar(listaNueva) === false) {
+    return resultadoError([ERROR_SIN_ESPACIO]);
+  }
 
   if (reporte.tipo === "perdido") {
     // Aviso a la oficina y, si ya hay objetos encontrados de esa categoría, al usuario.
@@ -319,8 +337,6 @@ function crearReporte(datos) {
     });
   }
 
-  lista.push(reporte);
-  guardar(lista);
   return resultadoOk(reporte);
 }
 
@@ -358,8 +374,14 @@ function actualizarReporte(id, datos) {
   r.fecha = d.fecha;
   r.contacto = d.contacto;
   r.telefono = d.telefono;
+  // Si no llega foto nueva, se conserva la que tenía.
+  if (d.foto !== "") {
+    r.foto = d.foto;
+  }
   r.custodia = d.tipo === "encontrado" ? d.custodia : "";
-  guardar(lista);
+  if (guardar(lista) === false) {
+    return resultadoError([ERROR_SIN_ESPACIO]);
+  }
   return resultadoOk(r);
 }
 
@@ -411,6 +433,52 @@ function obtenerReporte(id) {
   var lista = cargar();
   var pos = posicionPorId(lista, id);
   return pos === -1 ? null : lista[pos];
+}
+
+// ==================== Foto ====================
+
+// Reduce la imagen elegida en un <input type="file"> a máximo 400 px y la convierte en texto.
+// Es asíncrona: al terminar llama alTerminar({ ok, errores, foto }).
+// Uso en la pantalla:
+//   reducirFoto(campo.files[0], function (res) { if (res.ok) { datos.foto = res.foto; } });
+// Sin archivo devuelve ok con foto "".
+function reducirFoto(archivo, alTerminar) {
+  function falla(mensaje) {
+    alTerminar({ ok: false, errores: [mensaje], foto: "" });
+  }
+  if (!archivo) {
+    alTerminar({ ok: true, errores: [], foto: "" });
+    return;
+  }
+  if (!/^image\//.test(String(archivo.type))) {
+    falla("La foto debe ser un archivo de imagen.");
+    return;
+  }
+  var lector = new FileReader();
+  lector.onerror = function () {
+    falla("No se pudo leer la foto.");
+  };
+  lector.onload = function () {
+    var imagen = new Image();
+    imagen.onerror = function () {
+      falla("La foto no se pudo abrir como imagen.");
+    };
+    imagen.onload = function () {
+      var escala = Math.min(1, FOTO_LADO / Math.max(imagen.width, imagen.height));
+      var lienzo = document.createElement("canvas");
+      lienzo.width = Math.max(1, Math.round(imagen.width * escala));
+      lienzo.height = Math.max(1, Math.round(imagen.height * escala));
+      lienzo.getContext("2d").drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+      var foto = lienzo.toDataURL("image/jpeg", 0.7);
+      if (foto.length > FOTO_MAXIMO) {
+        falla("La foto es muy pesada incluso reducida. Usa otra imagen.");
+        return;
+      }
+      alTerminar({ ok: true, errores: [], foto: foto });
+    };
+    imagen.src = lector.result;
+  };
+  lector.readAsDataURL(archivo);
 }
 
 // ==================== Reclamos y entrega ====================
