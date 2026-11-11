@@ -45,9 +45,21 @@
         <div class="campo">
           <label for="login-clave">Contraseña</label>
           <input type="password" id="login-clave" autocomplete="off">
+          <!-- Ver la contraseña mientras se escribe (ui.js cambia el tipo del campo) -->
+          <label class="opcion-ver" for="ver-clave"><input type="checkbox" id="ver-clave"> Mostrar contraseña</label>
         </div>
         <button type="submit" class="boton">Entrar</button>
       </form>
+      <!-- Tutorial de la pantalla de inicio -->
+      <details class="desplegable tutorial">
+        <summary><h2 id="titulo-ayuda-login" class="titulo-ayuda">¿Cómo funciona?</h2><span class="resumen">Ver los pasos</span></summary>
+        <ol>
+          <li>Escribe un <strong>usuario</strong> cualquiera (2 a 20 caracteres), por ejemplo <em>mate_fan</em>.</li>
+          <li>Elige el <strong>rol</strong>: Usuario si perdiste algo, Administrador si eres la oficina de objetos perdidos.</li>
+          <li>Escribe cualquier <strong>contraseña</strong>: es una simulación, no se verifica ni se guarda.</li>
+          <li>Pulsa <strong>Entrar</strong>. Para ver los dos roles a la vez, abre la página en dos pestañas.</li>
+        </ol>
+      </details>
     </section>
 
     <!-- ===== Panel de notificaciones (se abre con la campana) ===== -->
@@ -58,6 +70,35 @@
     </section>
 
     <!-- ===== PANTALLAS 2 y 3: Usuario y Administrador (ui.js muestra u oculta por rol) ===== -->
+
+    <!-- Tutorial del Usuario -->
+    <section class="panel panel-ancho" data-rol="usuario" hidden aria-labelledby="titulo-ayuda-usuario">
+      <details class="desplegable tutorial">
+        <summary><h2 id="titulo-ayuda-usuario" class="titulo-ayuda">¿Cómo funciona? Guía del Usuario</h2><span class="resumen">Ver los pasos</span></summary>
+        <ol>
+          <li><strong>Reporta</strong> lo que perdiste en "Reportar objeto perdido" (la foto y el teléfono son opcionales).</li>
+          <li>Revisa <strong>Coincidencias</strong>: son objetos encontrados de la misma categoría o que la oficina te sugirió. La campana te avisa cuando aparece uno.</li>
+          <li>Abre el objeto y pulsa <strong>Reclamar este objeto</strong>, o <strong>No es mío</strong> para quitarlo de tu lista.</li>
+          <li>Cuando la oficina apruebe el reclamo, verás tu <strong>código de verificación</strong> de 4 dígitos en el detalle.</li>
+          <li>Dile el código a la oficina al recoger el objeto. Si lo encontraste por tu cuenta, pulsa <strong>Ya lo recuperé</strong> en tu reporte.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Tutorial del Administrador -->
+    <section class="panel panel-ancho" data-rol="administrador" hidden aria-labelledby="titulo-ayuda-admin">
+      <details class="desplegable tutorial">
+        <summary><h2 id="titulo-ayuda-admin" class="titulo-ayuda">¿Cómo funciona? Guía del Administrador</h2><span class="resumen">Ver los pasos</span></summary>
+        <ol>
+          <li><strong>Registra</strong> cada objeto encontrado con su lugar de custodia en "Registrar objeto encontrado".</li>
+          <li>Usa los <strong>Filtros</strong> (tipo, categoría, ubicación) para localizar un reporte y ábrelo para ver el detalle.</li>
+          <li>Si un objeto parece ser de alguien, elígelo en el detalle y pulsa <strong>Avisar a este usuario</strong>.</li>
+          <li>En <strong>Reclamos</strong>, pulsa <strong>Aprobar</strong> o <strong>Rechazar</strong>. Al aprobar, el usuario recibe un código que tú no ves.</li>
+          <li>Para entregar, pide el código, escríbelo y pulsa <strong>Entregar</strong>. El objeto pasa a "Reportes resueltos".</li>
+          <li>Si hubo un error: <strong>Cancelar reclamo</strong> (ya aprobado) o <strong>Reabrir</strong> (ya entregado).</li>
+        </ol>
+      </details>
+    </section>
 
     <!-- Formulario: el Usuario reporta un objeto perdido; el Administrador, uno encontrado -->
     <section class="panel" id="panel-formulario" hidden aria-labelledby="titulo-form">

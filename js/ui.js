@@ -725,3 +725,13 @@ function iniciar() {
 }
 
 document.addEventListener("DOMContentLoaded", iniciar);
+
+// "Mostrar contraseña": deja ver lo que se escribe en el inicio de sesión
+document.addEventListener("DOMContentLoaded", function () {
+  const casilla = document.getElementById("ver-clave");
+  const campo = document.getElementById("login-clave");
+  if (!casilla || !campo) return;
+  casilla.addEventListener("change", function () {
+    campo.type = casilla.checked ? "text" : "password";
+  });
+});

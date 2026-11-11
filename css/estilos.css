@@ -400,3 +400,12 @@ textarea { resize: vertical; min-height: 84px; }
 .notificacion { padding: 12px 16px; }
 /* El título y el lema siempre van juntos, al lado del logo */
 .encabezado h1, .encabezado p { grid-column: 2; }
+
+/* ===== Tutorial de cada pantalla y "Mostrar contraseña" ===== */
+.titulo-ayuda { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01'/%3E%3C/svg%3E"); }
+.tutorial ol { margin: 0; padding-left: 22px; }
+.tutorial li { margin: 6px 0; }
+#pantalla-login .tutorial { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--color-borde); }
+#pantalla-login .tutorial h2 { font-size: 1rem; }
+input[type="checkbox"] { width: auto; padding: 0; margin: 0; }
+.opcion-ver { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-weight: 400; color: var(--color-suave); cursor: pointer; }
