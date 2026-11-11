@@ -16,7 +16,7 @@ No hay que instalar nada ni conectarse a internet.
 
 ## Cómo usarla
 
-Al abrir la página aparece el inicio de sesión. Escribe cualquier usuario (2 a 20 caracteres), elige un rol y escribe una contraseña cualquiera: **la contraseña no se verifica ni se guarda** (es una simulación para la demo).
+Al abrir la página aparece el inicio de sesión. Escribe un **correo institucional** (debe terminar en `@correo.itm.edu.co` o `@itm.edu.co`; cualquier otro se rechaza), elige un rol y escribe una contraseña cualquiera: **la contraseña no se verifica ni se guarda** (es una simulación para la demo).
 
 | Rol | Qué puede hacer |
 |---|---|
@@ -31,11 +31,13 @@ Una **coincidencia** es un objeto encontrado de la misma categoría que algo que
 - Un reporte cerrado por error se recupera con **Reabrir (se cerró por error)** en su detalle.
 
 Cuentas listas para probar (los datos de ejemplo ya las tienen):
-- Usuario `mate_fan`: tiene una coincidencia (la calculadora) y una notificación.
-- Administrador: cualquier usuario con rol Administrador, por ejemplo `oficina`.
+- Usuario `mate_fan@correo.itm.edu.co`: tiene una coincidencia (la calculadora) y una notificación.
+- Administrador: cualquier correo institucional con rol Administrador, por ejemplo `oficina@itm.edu.co`.
+
+Dentro de la app, el nombre de usuario es la parte del correo que va antes de la arroba (`mate_fan`, `oficina`).
 
 ### Flujo de la demo
-1. Entra como Usuario (`mate_fan`) y reporta una mochila perdida.
+1. Entra como Usuario (`mate_fan@correo.itm.edu.co`) y reporta una mochila perdida.
 2. Entra como Administrador y registra una mochila encontrada con su lugar de custodia.
 3. Como Usuario, abre la campana (hay una notificación), mira la coincidencia y pulsa **Reclamar este objeto**.
 4. Como Administrador, abre **Reclamos** y pulsa **Aprobar**. El Administrador no ve el código.

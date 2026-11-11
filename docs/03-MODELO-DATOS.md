@@ -83,7 +83,7 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 | datos.js | restaurarEjemplos() | — | lista | reemplaza reportes y notificaciones por la semilla (no cierra la sesión) |
 | datos.js | cargarNotificaciones() / guardarNotificaciones(lista), cargarSesion() / guardarSesion(s) / borrarSesion() | | | internas de `logica.js`; `ui.js` no las usa |
 | logica.js | ROLES, CATEGORIAS, UBICACIONES, CUSTODIAS | — | listas de textos | para los desplegables |
-| logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía |
+| logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía  **D-022:** el primer dato debe ser un correo institucional (`@correo.itm.edu.co` o `@itm.edu.co`); la sesión guarda como `usuario` la parte antes de la arroba. |
 | logica.js | obtenerSesion() | — | `{ usuario, rol }` o `null` | para decidir qué pantalla mostrar al cargar |
 | logica.js | cerrarSesion() | — | — | |
 | logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto`, `telefono`, `foto`, `custodia` | lista de mensajes | cada mensaje nombra su campo; `custodia` solo se exige en encontrados |
