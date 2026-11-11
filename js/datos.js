@@ -275,3 +275,22 @@ function borrarSesion() {
     // Nada que hacer.
   }
 }
+
+// ---------- Tema (modo claro u oscuro) ----------
+// Es una preferencia de este navegador; no forma parte de los reportes.
+
+var CLAVE_TEMA = "campusRescue.tema";
+
+// Devuelve "claro", "oscuro" o null si la persona no ha elegido.
+function cargarTema() {
+  var t = leerClave(CLAVE_TEMA);
+  return t === "claro" || t === "oscuro" ? t : null;
+}
+
+function guardarTema(tema) {
+  try {
+    localStorage.setItem(CLAVE_TEMA, tema);
+  } catch (e) {
+    // Sin permiso: el tema dura mientras la página esté abierta.
+  }
+}

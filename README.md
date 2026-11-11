@@ -53,6 +53,9 @@ Se cargan solos la primera vez (12 reportes ficticios, 4 de ellos con foto, y 2 
 ### Descargar los reportes
 El Administrador tiene el botón **Descargar reportes (Excel)**: baja `reportes-objetos-perdidos.csv` con lo que muestran los filtros (tipo, objeto, categoría, descripción, ubicación, fecha, contacto y estado). Se abre con doble clic en Excel; no incluye las fotos.
 
+## Modo oscuro
+El botón redondo de abajo a la izquierda cambia entre modo claro y oscuro. La elección se recuerda en el navegador; la primera vez se usa la del sistema.
+
 ## Validaciones
 Los campos vacíos, nombres o descripciones fuera de rango, fechas futuras, valores fuera de lista, alias de contacto vacío o teléfono inválido muestran un mensaje en rojo junto al campo y no guardan. Si ya tienes un reporte activo parecido, la app pregunta si agregas uno nuevo o modificas el anterior. Todos los datos son ficticios: **no escribas datos personales reales**.
 
@@ -60,7 +63,7 @@ Los campos vacíos, nombres o descripciones fuera de rango, fechas futuras, valo
 ```
 index.html         pantallas (login, Usuario, Administrador)
 css/estilos.css    estilos con la identidad del ITM
-img/logo-itm.png   logo
+img/logo-itm.png   logo anterior (ya no se usa en la pantalla; el del encabezado es un vectorial dentro de index.html)
 img/icono-itm.svg  ícono de la pestaña del navegador
 js/fotos-ejemplo.js fotos de los datos de ejemplo
 js/datos.js        guardado en localStorage y datos de ejemplo

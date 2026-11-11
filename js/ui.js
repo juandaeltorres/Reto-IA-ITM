@@ -745,3 +745,33 @@ document.addEventListener("DOMContentLoaded", function () {
     campo.type = casilla.checked ? "text" : "password";
   });
 });
+
+// Modo claro / oscuro: se recuerda la elección; la primera vez se usa la del sistema
+const ICONO_SOL = "\u2600\uFE0F";
+const ICONO_LUNA = "\uD83C\uDF19";
+
+function aplicarTema(tema) {
+  document.documentElement.setAttribute("data-tema", tema);
+  const boton = document.getElementById("btn-tema");
+  if (!boton) return;
+  const destino = tema === "oscuro" ? "claro" : "oscuro";
+  boton.textContent = tema === "oscuro" ? ICONO_SOL : ICONO_LUNA;
+  boton.title = "Modo " + destino;
+  boton.setAttribute("aria-label", "Cambiar a modo " + destino);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  let tema = cargarTema();
+  if (tema === null) {
+    const prefiereOscuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    tema = prefiereOscuro ? "oscuro" : "claro";
+  }
+  aplicarTema(tema);
+  const boton = document.getElementById("btn-tema");
+  if (!boton) return;
+  boton.addEventListener("click", function () {
+    const nuevo = document.documentElement.getAttribute("data-tema") === "oscuro" ? "claro" : "oscuro";
+    guardarTema(nuevo);
+    aplicarTema(nuevo);
+  });
+});
