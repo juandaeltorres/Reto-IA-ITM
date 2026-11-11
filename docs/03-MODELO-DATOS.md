@@ -68,7 +68,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | `campusRescue.notificaciones` | lista de notificaciones |
 | `campusRescue.sesion` | sesión actual. **Va en sessionStorage, no en localStorage (D-017):** es propia de cada pestaña, sigue al recargar y se pierde al cerrar la pestaña. Permite tener una pestaña de Administrador y otra de Usuario a la vez, compartiendo los reportes |
 
-Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mate_fan`, `motero07` y `corredor3`) y 2 notificaciones. Para probar rápido: entrar como usuario `mate_fan` muestra una coincidencia (la calculadora). Los reportes guardados con la versión anterior se completan solos al cargar (`autor`, `custodia`, `reclamo`).
+Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `matefan`, `motero` y `corredor`) y 2 notificaciones. Para probar rápido: entrar como usuario `matefan` muestra una coincidencia (la calculadora). Los reportes guardados con la versión anterior se completan solos al cargar (`autor`, `custodia`, `reclamo`).
 
 ## Contrato entre módulos
 - Sin `import`/`export`: funciones globales. Orden en `index.html`: `js/datos.js`, `js/logica.js`, `js/ui.js`.
@@ -83,7 +83,7 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 | datos.js | restaurarEjemplos() | — | lista | reemplaza reportes y notificaciones por la semilla (no cierra la sesión) |
 | datos.js | cargarNotificaciones() / guardarNotificaciones(lista), cargarSesion() / guardarSesion(s) / borrarSesion() | | | internas de `logica.js`; `ui.js` no las usa |
 | logica.js | ROLES, CATEGORIAS, UBICACIONES, CUSTODIAS | — | listas de textos | para los desplegables |
-| logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía  **D-022:** el primer dato debe ser un correo institucional (`@correo.itm.edu.co` o `@itm.edu.co`); la sesión guarda como `usuario` la parte antes de la arroba. |
+| logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía  **D-022:** el primer dato debe ser un correo institucional (`@correo.itm.edu.co` o `@itm.edu.co`); la sesión guarda como `usuario` solo las letras de la parte antes de la arroba (D-023). |
 | logica.js | obtenerSesion() | — | `{ usuario, rol }` o `null` | para decidir qué pantalla mostrar al cargar |
 | logica.js | cerrarSesion() | — | — | |
 | logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto`, `telefono`, `foto`, `custodia` | lista de mensajes | cada mensaje nombra su campo; `custodia` solo se exige en encontrados |

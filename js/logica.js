@@ -175,18 +175,20 @@ var DOMINIOS_CORREO = ["correo.itm.edu.co", "itm.edu.co"];
 
 // Inicia sesión. La contraseña se pide pero no se verifica ni se guarda.
 // Solo se acepta un correo institucional (DOMINIOS_CORREO). El nombre de usuario dentro de la app
-// es la parte que va antes de la arroba: "mate_fan@correo.itm.edu.co" entra como "mate_fan".
+// es la parte que va antes de la arroba: "juantorres115566@correo.itm.edu.co" entra como "juantorres".
 function iniciarSesion(usuario, rol, clave) {
   var correo = texto(usuario).toLowerCase();
   var r = texto(rol);
   var errores = [];
   var arroba = correo.lastIndexOf("@");
-  var u = arroba === -1 ? "" : correo.substring(0, arroba);
+  var antes = arroba === -1 ? "" : correo.substring(0, arroba);
   var dominio = arroba === -1 ? "" : correo.substring(arroba + 1);
+  // El nombre de usuario son solo las letras: "juantorres115566" entra como "juantorres".
+  var u = antes.replace(/[^a-z]/g, "");
   if (DOMINIOS_CORREO.indexOf(dominio) === -1) {
     errores.push("Entra con tu correo institucional (termina en @correo.itm.edu.co o @itm.edu.co).");
-  } else if (!/^[a-z0-9._-]{2,20}$/.test(u)) {
-    errores.push("La parte del correo antes de la arroba debe tener de 2 a 20 letras, números, puntos o guiones.");
+  } else if (!/^[a-z0-9._-]{2,40}$/.test(antes) || u.length < 2 || u.length > 20) {
+    errores.push("El correo debe tener de 2 a 20 letras antes de la arroba (puede llevar números, puntos o guiones).");
   }
   if (ROLES.indexOf(r) === -1) {
     errores.push("Elige un rol: usuario o administrador.");

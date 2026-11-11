@@ -31,13 +31,13 @@ Una **coincidencia** es un objeto encontrado de la misma categoría que algo que
 - Un reporte cerrado por error se recupera con **Reabrir (se cerró por error)** en su detalle.
 
 Cuentas listas para probar (los datos de ejemplo ya las tienen):
-- Usuario `mate_fan@correo.itm.edu.co`: tiene una coincidencia (la calculadora) y una notificación.
+- Usuario `matefan@correo.itm.edu.co`: tiene una coincidencia (la calculadora) y una notificación.
 - Administrador: cualquier correo institucional con rol Administrador, por ejemplo `oficina@itm.edu.co`.
 
-Dentro de la app, el nombre de usuario es la parte del correo que va antes de la arroba (`mate_fan`, `oficina`).
+Dentro de la app, el nombre de usuario son solo las letras de la parte del correo que va antes de la arroba: `juantorres115566@correo.itm.edu.co` entra como `juantorres`. Si ya habías abierto la app antes, pulsa **Restaurar datos de ejemplo** para cargar los usuarios de ejemplo actuales.
 
 ### Flujo de la demo
-1. Entra como Usuario (`mate_fan@correo.itm.edu.co`) y reporta una mochila perdida.
+1. Entra como Usuario (`matefan@correo.itm.edu.co`) y reporta una mochila perdida.
 2. Entra como Administrador y registra una mochila encontrada con su lugar de custodia.
 3. Como Usuario, abre la campana (hay una notificación), mira la coincidencia y pulsa **Reclamar este objeto**.
 4. Como Administrador, abre **Reclamos** y pulsa **Aprobar**. El Administrador no ve el código.
