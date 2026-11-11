@@ -619,6 +619,8 @@ function aprobarReclamo(id) {
   }
   var r = b.reporte;
   r.reclamo.estado = "aprobado";
+  // Trazabilidad: qué administrador aprobó el reclamo.
+  r.reclamo.aprobadoPor = obtenerSesion().usuario;
   r.reclamo.codigo = String(Math.floor(1000 + Math.random() * 9000));
   guardar(b.lista);
   notificar(r.reclamo.usuario, "Tu reclamo de \"" + r.nombre + "\" fue aprobado. Código de entrega: " +
@@ -708,6 +710,7 @@ function reabrirReporte(id) {
   var reclamaba = r.reclamo !== null ? r.reclamo.usuario : "";
   r.estado = "activo";
   r.fechaResolucion = null;
+  r.cerradoPor = "";
   r.reclamo = null;
   guardar(lista);
   if (r.tipo === "encontrado") {
@@ -750,6 +753,8 @@ function marcarDevuelto(id, codigo) {
 
   r.estado = "devuelto";
   r.fechaResolucion = hoy();
+  // Trazabilidad: quién cerró el caso (quien entregó, o quien marcó "ya lo recuperé").
+  r.cerradoPor = obtenerSesion().usuario;
   guardar(lista);
   if (r.tipo === "encontrado") {
     notificar(r.reclamo.usuario, "Entrega registrada: recibiste \"" + r.nombre + "\".", r.id);

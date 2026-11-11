@@ -25,6 +25,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
 | fechaResolucion | texto o `null` | no | fecha de hoy al marcar devuelto |
 | descartadoPor | lista de textos | no (lo pone `logica.js`) | usuarios que dijeron "no es mío" (D-020); `[]` al crear |
+| cerradoPor | texto | no (lo pone `logica.js`) | usuario que entregó el objeto o lo marcó como recuperado (D-024); el reclamo guarda además `aprobadoPor` |
 | sugeridoA | lista de textos | no (lo pone `logica.js`) | usuarios a los que la oficina les sugirió este objeto (D-019); `[]` al crear |
 | reclamo | objeto o `null` | no (lo pone `logica.js`) | solo en encontrados: `{ usuario, fecha, estado, codigo }` |
 

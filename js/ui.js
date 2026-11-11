@@ -452,7 +452,17 @@ function mostrarDetalle(id) {
   if (reporte.tipo === "encontrado") agregarFila(detalle, "Lugar de custodia", reporte.custodia || "(sin dato)");
   if (esAdministrador) agregarFila(detalle, "Reportado por", reporte.autor);
   agregarFila(detalle, "Estado", reporte.estado === "devuelto" ? "Devuelto" : "Activo");
-  if (reporte.estado === "devuelto") agregarFila(detalle, "Fecha de resolución", reporte.fechaResolucion);
+  if (reporte.estado === "devuelto") {
+    agregarFila(detalle, "Fecha de resolución", reporte.fechaResolucion);
+    // Trazabilidad del caso resuelto: quién reclamó, quién aprobó y quién cerró
+    if (reporte.tipo === "encontrado" && reporte.reclamo) {
+      agregarFila(detalle, "Reclamado por", reporte.reclamo.usuario + " (" + reporte.reclamo.fecha + ")");
+      agregarFila(detalle, "Reclamo aprobado por", reporte.reclamo.aprobadoPor || "sin registro");
+      agregarFila(detalle, "Entregado por", reporte.cerradoPor || "sin registro");
+    } else {
+      agregarFila(detalle, "Marcado como recuperado por", reporte.cerradoPor || "sin registro");
+    }
+  }
 
   if (reporte.estado === "activo") {
     if (esAdministrador) {
