@@ -563,6 +563,59 @@ function alPulsarCampana() {
   }
 }
 
+// ===== Descarga de reportes en CSV para Excel (solo Administrador) =====
+
+// Columnas del archivo: [título, campo del reporte]
+const COLUMNAS_CSV = [
+  ["Tipo", "tipo"],
+  ["Objeto", "nombre"],
+  ["Categoría", "categoria"],
+  ["Descripción", "descripcion"],
+  ["Ubicación", "ubicacion"],
+  ["Fecha", "fecha"],
+  ["Contacto", "contacto"],
+  ["Estado", "estado"]
+];
+
+// Una celda CSV: entre comillas (las comillas internas se duplican; los saltos de línea se conservan).
+// Si empieza con = + - @ se le antepone un apóstrofo para que Excel no lo ejecute como fórmula.
+function celdaCsv(valor) {
+  let texto = (valor === null || valor === undefined) ? "" : String(valor);
+  if (/^[=+\-@\t\r]/.test(texto)) texto = "'" + texto;
+  return '"' + texto.replace(/"/g, '""') + '"';
+}
+
+// Arma todo el texto del CSV: BOM UTF-8 (tildes y ñ en Excel), separador ";" y filas con salto de línea de Windows
+function construirCsv(reportes) {
+  const filas = [COLUMNAS_CSV.map(function (c) { return celdaCsv(c[0]); }).join(";")];
+  reportes.forEach(function (r) {
+    filas.push(COLUMNAS_CSV.map(function (c) { return celdaCsv(r[c[1]]); }).join(";"));
+  });
+  return "﻿" + filas.join("\r\n") + "\r\n";
+}
+
+// Se ejecuta al pulsar "Descargar reportes". Comprueba el rol aunque el botón esté oculto.
+function alDescargarReportes() {
+  if (rolActual() !== "administrador") {
+    mostrarErrores(["Solo el administrador puede descargar los reportes."]);
+    return;
+  }
+  const reportes = listarReportes(leerFiltros());
+  if (reportes.length === 0) {
+    mostrarErrores(["No hay reportes con esos filtros para descargar."]);
+    return;
+  }
+  const archivo = new Blob([construirCsv(reportes)], { type: "text/csv;charset=utf-8" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = "reportes-objetos-perdidos.csv";
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1000);
+  mostrarErrores(["Se descargaron " + reportes.length + " reportes en reportes-objetos-perdidos.csv."], true);
+}
+
 // ===== Datos de ejemplo (solo Administrador) =====
 
 // Pide confirmación y vuelve a la semilla (borra lo guardado, no cierra la sesión)
@@ -598,6 +651,7 @@ function iniciar() {
   el("filtro-ubicacion").addEventListener("change", mostrarListas);
   el("btn-limpiar-filtros").addEventListener("click", limpiarFiltros);
   el("btn-restaurar-ejemplos").addEventListener("click", alRestaurarEjemplos);
+  el("btn-descargar-csv").addEventListener("click", alDescargarReportes);
 
   // Si otra pestaña cambia los datos, esta se repinta sola (no si el Administrador escribe un código)
   window.addEventListener("storage", function () {
