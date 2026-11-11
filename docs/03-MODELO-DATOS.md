@@ -1,86 +1,102 @@
 # 03 · Modelo de datos y contrato entre módulos
-> Lo llena la Persona A en la Fase 2. Se congela al final de esa fase.
+> Lo llena la Persona A. **Versión 2 (D-015, 10:30):** inicio de sesión, dos roles, reclamos con aprobación, código de verificación, lugar de custodia, coincidencias y notificaciones. La versión básica quedó guardada en la etiqueta de git `v1-basica`.
+
+## Quién usa la app
+Solo dos actores (se quitan portería y "estudiante que encontró"):
+- **Administrador** = oficina de objetos perdidos. Registra los objetos **encontrados** que llegan a la oficina, ve todo, aprueba reclamos y entrega con código.
+- **Usuario** = persona que extravió algo. Reporta objetos **perdidos**, ve solo sus reportes y los objetos encontrados que coinciden con ellos, y puede reclamarlos.
 
 ## Entidades
-Una sola entidad: `Reporte`. `tipo` y `estado` son campos separados (D-009).
+### Reporte
+| Campo | Tipo | Obligatorio | Validación |
+|---|---|---|---|
+| id | número | sí (lo pone `logica.js`) | único; mayor id + 1 |
+| tipo | texto | sí | `"perdido"` o `"encontrado"`. El Usuario solo puede crear `"perdido"` |
+| nombre | texto | sí | 3 a 60 caracteres |
+| categoria | texto | sí | uno de `CATEGORIAS` |
+| descripcion | texto | sí | 5 a 300 caracteres |
+| ubicacion | texto | sí | uno de `UBICACIONES` (dónde se perdió o se encontró) |
+| fecha | texto `AAAA-MM-DD` | sí | fecha válida y no futura |
+| contacto | texto | sí | alias ficticio, 2 a 40 caracteres (D-014) |
+| custodia | texto | solo si `tipo` es `"encontrado"` | uno de `CUSTODIAS`; en los perdidos va `""` |
+| autor | texto | sí (lo pone `logica.js`) | usuario de la sesión que creó el reporte |
+| estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
+| fechaResolucion | texto o `null` | no | fecha de hoy al marcar devuelto |
+| reclamo | objeto o `null` | no (lo pone `logica.js`) | solo en encontrados: `{ usuario, fecha, estado, codigo }` |
 
-| Entidad | Campo | Tipo | Obligatorio | Validación |
-|---|---|---|---|---|
-| Reporte | id | número | sí (lo pone `logica.js`) | único; mayor id existente + 1 |
-| | tipo | texto | sí | `"perdido"` o `"encontrado"` |
-| | nombre | texto | sí | 3 a 60 caracteres, sin contar espacios de los extremos |
-| | categoria | texto | sí | uno de `CATEGORIAS` |
-| | descripcion | texto | sí | 5 a 300 caracteres |
-| | ubicacion | texto | sí | uno de `UBICACIONES` |
-| | fecha | texto `AAAA-MM-DD` | sí | fecha válida y no futura (día en que se perdió o encontró) |
-| | contacto | texto | sí | alias ficticio, de 2 a 40 caracteres (D-014) |
-| | estado | texto | sí (lo pone `logica.js`) | `"activo"` al crear; `"devuelto"` al resolver |
-| | fechaResolucion | texto `AAAA-MM-DD` o `null` | no | `null` mientras esté activo; fecha de hoy al marcar devuelto |
+`reclamo.estado` es `"pendiente"`, `"aprobado"` o `"rechazado"`. `reclamo.codigo` es `null` hasta que el Administrador aprueba; ahí se genera un código de 4 dígitos. **La pantalla del Administrador no debe mostrar el código**: lo ve solo el Usuario que reclamó y lo dice en la oficina.
 
-**Posible duplicado (D-011):** hay posible duplicado si ya existe un reporte **activo** con el mismo `tipo`, `nombre` (sin importar mayúsculas), `ubicacion` y `fecha`. **No se rechaza:** antes de guardar, la pantalla pregunta "Ya tienes un reporte activo parecido. ¿Deseas agregar un reporte nuevo o modificar el anterior?" (puede ser otro objeto, por ejemplo el segundo zapato). Según la respuesta, `ui.js` llama a `crearReporte` o a `actualizarReporte`.
+### Notificación
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | número | único |
+| para | texto | un usuario, o `"rol:administrador"` para la oficina |
+| mensaje | texto | listo para mostrar |
+| fecha | texto `AAAA-MM-DD HH:MM` | |
+| leida | booleano | `false` al crearla |
+| reporteId | número | reporte al que se refiere |
 
-**Listas fijas** (constantes globales en `logica.js`; `ui.js` las usa para llenar los desplegables):
+### Sesión
+`{ usuario, rol }`. El usuario se guarda en minúsculas. La contraseña se pide pero **no se verifica ni se guarda**.
+
+**Listas fijas** (constantes globales en `logica.js`):
+- `ROLES`: `"usuario"`, `"administrador"`.
 - `CATEGORIAS`: Tecnología, Ropa y accesorios, Bolsos y mochilas, Llaves, Cascos, Billeteras o carteras, Documentos, Otro.
 - `UBICACIONES`: Biblioteca, Cafetería, Salones, Laboratorios, Zonas deportivas, Parqueadero, Portería, Otro.
+- `CUSTODIAS`: Mostrador de la oficina, Estantería, Caja de seguridad, Otro.
 
-**Fuera del modelo por ahora (S, solo si sobra tiempo):** rol, lugar de custodia, hora, nombre de quien reporta, sedes, código de verificación. Si se agregan, serán campos nuevos opcionales y se registra en `docs/04`.
+## Reglas
+- **Coincidencia:** un objeto encontrado y activo coincide con un Usuario si su `categoria` es igual a la de algún reporte perdido y activo de ese Usuario.
+- **Qué ve el Usuario:** sus reportes (`listarMisReportes`) y sus coincidencias (`listarCoincidencias`, que también incluye los objetos que él reclamó). Nada más.
+- **Qué ve el Administrador:** todo (`listarReportes`).
+- **Reclamo:** Usuario reclama (pendiente) → Administrador aprueba (se genera el código) o rechaza → al entregar, el Administrador escribe el código que le dice el Usuario → devuelto. Un objeto solo admite un reclamo vigente a la vez; si se rechaza, se puede volver a reclamar.
+- **Devolver:** un encontrado solo se marca devuelto con reclamo aprobado y código correcto. Un perdido lo cierra su autor ("ya lo recuperé") o el Administrador, sin código.
+- **Posible duplicado (D-011):** mismo `autor`, `tipo`, `nombre`, `ubicacion` y `fecha` entre los activos. No se rechaza: la pantalla pregunta.
+- **Notificaciones automáticas:**
+  - Usuario crea un perdido → a la oficina: "Nuevo objeto perdido…". Si ya hay encontrados de esa categoría → al Usuario.
+  - Administrador registra un encontrado → a cada Usuario con un perdido activo de esa categoría: "Apareció un objeto…".
+  - Usuario reclama → a la oficina. Administrador aprueba (con el código), rechaza o entrega → al Usuario.
 
 ## Almacenamiento
-- Clave de localStorage: `campusRescue.reportes`
-- Formato: JSON con la lista completa de reportes. Ejemplo:
-```json
-[
-  {
-    "id": 1,
-    "tipo": "encontrado",
-    "nombre": "Mochila negra",
-    "categoria": "Bolsos y mochilas",
-    "descripcion": "Mochila negra con un llavero rojo y cuadernos adentro.",
-    "ubicacion": "Biblioteca",
-    "fecha": "2026-11-09",
-    "contacto": "lector22",
-    "estado": "activo",
-    "fechaResolucion": null
-  }
-]
-```
-- Datos de ejemplo (semilla), todos ficticios. Se cargan solos la primera vez (cuando la clave no existe):
+| Clave de localStorage | Contenido |
+|---|---|
+| `campusRescue.reportes` | lista de reportes |
+| `campusRescue.notificaciones` | lista de notificaciones |
+| `campusRescue.sesion` | sesión actual (se borra al cerrar sesión) |
 
-| id | tipo | nombre | categoria | descripcion | ubicacion | fecha | contacto | estado | fechaResolucion |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | encontrado | Mochila negra | Bolsos y mochilas | Mochila negra con un llavero rojo y cuadernos adentro. | Biblioteca | 2026-11-09 | lector22 | activo | null |
-| 2 | perdido | Calculadora científica | Tecnología | Calculadora gris con una calcomanía de estrella atrás. | Salones | 2026-11-10 | mate_fan | activo | null |
-| 3 | encontrado | Llaves con llavero azul | Llaves | Tres llaves y un llavero azul en forma de balón. | Cafetería | 2026-11-10 | porteria1 | activo | null |
-| 4 | perdido | Casco de moto rojo | Cascos | Casco rojo talla M con visor transparente. | Parqueadero | 2026-11-08 | motero07 | activo | null |
-| 5 | encontrado | Carné estudiantil | Documentos | Carné a nombre de un estudiante ficticio de Sistemas. | Laboratorios | 2026-11-07 | lab_monitor | devuelto | 2026-11-09 |
-| 6 | perdido | Buzo gris con capucha | Ropa y accesorios | Buzo gris talla L con un logo pequeño en el pecho. | Zonas deportivas | 2026-11-06 | corredor3 | devuelto | 2026-11-08 |
-| 7 | encontrado | Billetera café | Billeteras o carteras | Billetera de cuero café, sin dinero, con una foto. | Portería | 2026-11-10 | porteria1 | activo | null |
+Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mate_fan`, `motero07` y `corredor3`) y 2 notificaciones. Para probar rápido: entrar como usuario `mate_fan` muestra una coincidencia (la calculadora). Los reportes guardados con la versión anterior se completan solos al cargar (`autor`, `custodia`, `reclamo`).
 
 ## Contrato entre módulos
-Reglas generales:
-- Sin módulos de JavaScript (`import`/`export`): no funcionan al abrir con doble clic. Son funciones globales, y `index.html` carga los archivos en este orden: `js/datos.js`, `js/logica.js`, `js/ui.js`.
-- Solo `datos.js` toca localStorage. `ui.js` solo llama a `logica.js` (y a `restaurarEjemplos()`).
-- Ninguna función lanza excepciones a la pantalla: los errores vuelven como lista de mensajes en español, listos para mostrar.
-- "Resultado" es un objeto `{ ok, errores, reporte }`: `ok` es `true` o `false`, `errores` es una lista de textos (vacía si `ok`) y `reporte` es el reporte guardado (o `null` si falló).
+- Sin `import`/`export`: funciones globales. Orden en `index.html`: `js/datos.js`, `js/logica.js`, `js/ui.js`.
+- Solo `datos.js` toca localStorage; `ui.js` solo llama a `logica.js` y a `restaurarEjemplos()`.
+- `logica.js` lee la sesión por dentro: **no hay que pasarle el usuario**. Sin sesión, las funciones que guardan devuelven el error "Debes iniciar sesión."
+- "Resultado" = `{ ok, errores, reporte }` (`errores` es una lista de textos en español).
 
-| Módulo | Función | Entrada | Salida | Errores |
+| Módulo | Función | Entrada | Salida | Errores o notas |
 |---|---|---|---|---|
-| datos.js | cargar() | — | lista de reportes | si la clave no existe, guarda y devuelve la semilla; si el JSON está dañado, devuelve lista vacía |
-| datos.js | guardar(lista) | lista de reportes | — | |
-| datos.js | restaurarEjemplos() | — | lista (la semilla) | reemplaza todo lo guardado por la semilla |
-| logica.js | CATEGORIAS, UBICACIONES | — | listas de textos | |
-| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto` (textos del formulario) | lista de mensajes de error (vacía si todo está bien) | campo vacío, largo inválido, valor fuera de lista, fecha inválida o futura (ya **no** revisa duplicados) |
-| logica.js | buscarDuplicado(datos) | el mismo objeto de `validarReporte` | el reporte activo parecido, o `null` si no hay | nunca falla. `ui.js` la llama **antes** de `crearReporte`, solo si `validarReporte` no dio errores |
-| logica.js | crearReporte(datos) | el mismo objeto de `validarReporte` | Resultado | los de `validarReporte`; si falla, no guarda nada. Guarda aunque haya un parecido: preguntar es tarea de `ui.js` |
-| logica.js | actualizarReporte(id, datos) | número y el mismo objeto de `validarReporte` | Resultado | los de `validarReporte`, "El reporte no existe" o "No se puede modificar un reporte devuelto". Conserva `id`, `estado` y `fechaResolucion` |
-| logica.js | listarReportes(filtros) | objeto `{ estado, tipo, categoria, ubicacion }`; un campo vacío `""` o ausente significa "todos" | lista filtrada, del más reciente al más antiguo por `fecha` | nunca falla; sin coincidencias devuelve lista vacía |
-| logica.js | obtenerReporte(id) | número | reporte o `null` | `null` si no existe |
-| logica.js | marcarDevuelto(id) | número | Resultado | "El reporte no existe" o "El reporte ya estaba devuelto" |
-| ui.js | iniciar() | — | — | se ejecuta al cargar la página: llena desplegables, conecta eventos y pinta la lista |
-| ui.js | mostrarLista() | — | — | lee los filtros y la pestaña (Activos/Resueltos) y pinta con `listarReportes` |
-| ui.js | mostrarDetalle(id) | número | — | si `obtenerReporte` da `null`, muestra un aviso |
-| ui.js | mostrarErrores(errores) | lista de textos | — | lista vacía = borra los avisos |
+| datos.js | cargar() / guardar(lista) | — / lista | lista / — | siembra la semilla la primera vez; JSON dañado = lista vacía |
+| datos.js | restaurarEjemplos() | — | lista | reemplaza reportes y notificaciones por la semilla (no cierra la sesión) |
+| datos.js | cargarNotificaciones() / guardarNotificaciones(lista), cargarSesion() / guardarSesion(s) / borrarSesion() | | | internas de `logica.js`; `ui.js` no las usa |
+| logica.js | ROLES, CATEGORIAS, UBICACIONES, CUSTODIAS | — | listas de textos | para los desplegables |
+| logica.js | iniciarSesion(usuario, rol, clave) | tres textos | `{ ok, errores, sesion }` | usuario de 2 a 20 caracteres, rol de la lista, contraseña no vacía |
+| logica.js | obtenerSesion() | — | `{ usuario, rol }` o `null` | para decidir qué pantalla mostrar al cargar |
+| logica.js | cerrarSesion() | — | — | |
+| logica.js | validarReporte(datos) | objeto con `tipo`, `nombre`, `categoria`, `descripcion`, `ubicacion`, `fecha`, `contacto`, `custodia` | lista de mensajes | cada mensaje nombra su campo; `custodia` solo se exige en encontrados |
+| logica.js | buscarDuplicado(datos) | el mismo objeto | reporte parecido o `null` | solo entre los reportes del usuario en sesión |
+| logica.js | crearReporte(datos) | el mismo objeto | Resultado | los de validar; "Como usuario solo puedes reportar objetos perdidos."; crea las notificaciones |
+| logica.js | actualizarReporte(id, datos) | número y objeto | Resultado | no existe; devuelto; solo el autor o el Administrador |
+| logica.js | listarReportes(filtros) | `{ estado, tipo, categoria, ubicacion }` | lista (todo) | **solo para la pantalla del Administrador** |
+| logica.js | listarMisReportes(filtros) | igual | reportes del usuario en sesión | pantalla del Usuario |
+| logica.js | listarCoincidencias(filtros) | igual | encontrados que coinciden con el usuario en sesión, más los que reclamó | pantalla del Usuario |
+| logica.js | obtenerReporte(id) | número | reporte o `null` | |
+| logica.js | reclamarObjeto(id) | número | Resultado | solo Usuario; solo encontrados activos; "Ya reclamaste este objeto."; "Otra persona ya está reclamando este objeto." |
+| logica.js | aprobarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente; genera el código |
+| logica.js | rechazarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente |
+| logica.js | marcarDevuelto(id, codigo) | número y texto | Resultado | encontrado: solo Administrador, reclamo aprobado y "El código de verificación no coincide."; perdido: sin código |
+| logica.js | listarNotificaciones() | — | lista del usuario en sesión (o de la oficina), de la más nueva a la más vieja | |
+| logica.js | contarNotificacionesNuevas() | — | número de no leídas | para el contador de la campana |
+| logica.js | marcarNotificacionesLeidas() | — | — | llamarla al abrir el panel de notificaciones |
 
-Las funciones de `ui.js` son internas de la Persona B: puede cambiarlas sin avisar. Las de `datos.js` y `logica.js` son el contrato.
+`ui.js` es interno de la Persona B. Recomendación: tres pantallas dentro de `index.html` (login, Usuario, Administrador) como secciones que se muestran u ocultan según `obtenerSesion()`; así se abre con doble clic y los datos se comparten sin problema.
 
-**Congelado:** SÍ (2026-11-11, F2; cambio D-011 a las 09:10: duplicados con pregunta). Si cambia después de congelarlo: registrar en `04-DECISIONES.md` y avisar en tu archivo de coordinación.
+**Congelado:** SÍ (versión 2, 2026-11-11 10:30, D-015). Si cambia: registrar en `04-DECISIONES.md` y avisar en tu archivo de coordinación.
