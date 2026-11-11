@@ -73,6 +73,8 @@
 
         <button type="submit" class="boton">Guardar reporte</button>
       </form>
+      <!-- Pregunta de posible duplicado (ui.js la llena y la muestra) -->
+      <div id="pregunta-duplicado" class="pregunta" hidden></div>
     </section>
 
     <!-- Filtros de la lista -->
@@ -111,6 +113,11 @@
       <h2 id="titulo-resueltos">Reportes resueltos</h2>
       <div id="lista-resueltos" class="lista"></div>
       <p id="vacio-resueltos" class="vacio" hidden>No hay reportes resueltos con esos filtros.</p>
+    </section>
+
+    <!-- Botón para volver a los datos de ejemplo -->
+    <section class="panel panel-ancho">
+      <button type="button" class="boton boton-secundario" id="btn-restaurar-ejemplos">Restaurar datos de ejemplo</button>
     </section>
 
     <!-- Detalle del reporte elegido (ui.js lo llena) -->

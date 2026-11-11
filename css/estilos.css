@@ -121,3 +121,22 @@ input:focus, select:focus, textarea:focus {
 
 /* ===== Detalle ===== */
 #detalle p { margin: 4px 0; }
+
+/* ===== Aviso de éxito (verde) ===== */
+#avisos.exito {
+  background: #e8f5e9;
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+#avisos p { margin: 2px 0; }
+
+/* ===== Pregunta de posible duplicado ===== */
+.pregunta {
+  margin-top: 12px;
+  padding: 10px;
+  background: #fff8e1;
+  border: 1px solid #f9a825;
+  border-radius: var(--radio);
+}
+.pregunta[hidden] { display: none; }
+.pregunta .boton { margin: 4px 4px 0 0; }
