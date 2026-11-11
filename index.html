@@ -22,8 +22,16 @@
       </g>
       <text x="52" y="47.500" text-anchor="middle" font-size="8.600" font-weight="600" font-family="Segoe UI, Arial, sans-serif">Institución Universitaria</text>
     </svg>
-    <h1>Campus Rescue</h1>
-    <p>Reporta y recupera objetos perdidos y encontrados en el campus del ITM.</p>
+    <!-- Accesos a las secciones (enlaces ancla). ui.js muestra solo los del rol que inició sesión -->
+    <nav class="menu-anclas" aria-label="Secciones">
+      <a href="#panel-formulario" data-rol="usuario" hidden>Reportar</a>
+      <a href="#panel-mis" data-rol="usuario" hidden>Mis reportes</a>
+      <a href="#panel-coincidencias" data-rol="usuario" hidden>Coincidencias</a>
+      <a href="#panel-formulario" data-rol="administrador" hidden>Registrar</a>
+      <a href="#panel-filtros" data-rol="administrador" hidden>Filtros</a>
+      <a href="#panel-activos" data-rol="administrador" hidden>Activos</a>
+      <a href="#panel-resueltos" data-rol="administrador" hidden>Resueltos</a>
+    </nav>
     <div id="barra-sesion" class="barra-sesion" hidden>
       <span id="texto-sesion"></span>
       <button type="button" class="boton-campana" id="btn-campana" aria-label="Notificaciones">
@@ -35,6 +43,21 @@
 
   <!-- Botón de modo claro / oscuro (ui.js lo maneja; la elección se recuerda en este navegador) -->
   <button type="button" class="boton-tema" id="btn-tema" aria-label="Cambiar a modo oscuro" title="Modo oscuro">🌙</button>
+
+  <!-- Hero: foto de fondo con degradado azul y botones de acceso rápido -->
+  <section class="hero" aria-labelledby="titulo-hero">
+    <div class="hero-contenido">
+      <h1 id="titulo-hero">Campus Rescue</h1>
+      <p>Reporta y recupera objetos perdidos y encontrados en el campus del ITM.</p>
+      <div class="hero-acciones">
+        <a class="boton boton-hero solo-sin-sesion" href="#pantalla-login">Iniciar sesión</a>
+        <a class="boton boton-hero" href="#panel-formulario" data-rol="usuario" hidden>Reportar un objeto</a>
+        <a class="boton boton-hero-borde" href="#panel-mis" data-rol="usuario" hidden>Ver mis reportes</a>
+        <a class="boton boton-hero" href="#panel-formulario" data-rol="administrador" hidden>Registrar un objeto</a>
+        <a class="boton boton-hero-borde" href="#panel-activos" data-rol="administrador" hidden>Ver reportes activos</a>
+      </div>
+    </div>
+  </section>
 
   <main class="contenedor">
 
@@ -219,7 +242,7 @@
     </section>
 
     <!-- USUARIO: sus reportes -->
-    <section class="panel" data-rol="usuario" hidden aria-labelledby="titulo-mis">
+    <section class="panel" id="panel-mis" data-rol="usuario" hidden aria-labelledby="titulo-mis">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-mis">Mis reportes</h2><span class="resumen" id="resumen-mis-reportes"></span></summary>
@@ -229,7 +252,7 @@
     </section>
 
     <!-- USUARIO: objetos encontrados que coinciden con lo que perdió -->
-    <section class="panel" data-rol="usuario" hidden aria-labelledby="titulo-coincidencias">
+    <section class="panel" id="panel-coincidencias" data-rol="usuario" hidden aria-labelledby="titulo-coincidencias">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-coincidencias">Coincidencias</h2><span class="resumen" id="resumen-coincidencias"></span></summary>
@@ -249,7 +272,7 @@
     </section>
 
     <!-- ADMINISTRADOR: lista completa, activos y resueltos separados -->
-    <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-activos">
+    <section class="panel" id="panel-activos" data-rol="administrador" hidden aria-labelledby="titulo-activos">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-activos">Reportes activos</h2><span class="resumen" id="resumen-activos"></span></summary>
@@ -258,7 +281,7 @@
       </details>
     </section>
 
-    <section class="panel" data-rol="administrador" hidden aria-labelledby="titulo-resueltos">
+    <section class="panel" id="panel-resueltos" data-rol="administrador" hidden aria-labelledby="titulo-resueltos">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-resueltos">Reportes resueltos</h2><span class="resumen" id="resumen-resueltos"></span></summary>

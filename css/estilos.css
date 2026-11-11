@@ -17,6 +17,7 @@
   --color-error-fondo: #fdecea;
   --color-resuelto: #9ca3af;
   --color-enlace: #3a6ea5;             /* azul vivo: solo enlaces y foco */
+  --color-boton-oscuro: #6fa3db;      /* azul claro: botones principales sobre fondo oscuro */
   --color-oscuro: #101018;             /* superficie oscura de contraste */
   --degradado-claro: linear-gradient(135deg, #e3eaf4, #c9d6ea);
   --radio: 14px;
@@ -564,3 +565,69 @@ a { color: var(--color-enlace); }
 [data-tema="oscuro"] .tarjeta.resuelta p:nth-of-type(2) { background: var(--color-exito-fondo); color: var(--color-exito); }
 [data-tema="oscuro"] .panel { border-color: var(--color-borde); }
 [data-tema="oscuro"] .tutorial ol { border: 1px solid var(--color-borde); }
+
+/* ===== Landing sobria: barra superior, hero con foto y tarjetas que se superponen ===== */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Barra superior: logo a la izquierda, accesos a las secciones y la sesión a la derecha */
+.encabezado {
+  position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 16px; background: #001f40; backdrop-filter: none; color: #fff;
+  border: 0; border-radius: 0; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+.encabezado svg.logo-itm { flex: none; width: 88px; height: 44px; padding: 4px 8px; margin: 0; background: #fff; color: #003060; border-radius: 10px; box-shadow: none; }
+.encabezado .barra-sesion { order: 2; margin: 0 0 0 auto; flex: 1 1 auto; justify-content: flex-end; color: #fff; }
+.menu-anclas { order: 3; flex: 1 0 100%; display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.menu-anclas a { flex: none; color: rgba(255, 255, 255, 0.92); text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+.menu-anclas a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.menu-anclas a:focus-visible { outline: 3px solid var(--color-boton-oscuro); outline-offset: 2px; }
+@media (min-width: 800px) {
+  .encabezado { position: sticky; top: 0; z-index: 30; padding: 10px 40px; }
+  .menu-anclas { order: 2; flex: 1 1 auto; justify-content: flex-end; overflow: visible; margin-left: auto; }
+  .encabezado .barra-sesion { order: 3; flex: none; margin: 0; }
+}
+
+/* Hero: foto de fondo cubriendo el ancho, con degradado azul marino para leer el texto blanco */
+.hero {
+  background: linear-gradient(135deg, rgba(0, 31, 64, 0.93) 0%, rgba(0, 48, 96, 0.8) 100%), url("../img/mochila.jpg") center / cover no-repeat, #001f40;
+  color: #fff; padding: 44px 20px 112px;
+}
+.hero-contenido { max-width: 1040px; margin: 0 auto; }
+.hero h1 { margin: 0 0 10px; font-size: clamp(2.2rem, 9vw, 3.8rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+.hero p { margin: 0 0 24px; max-width: 32em; font-size: clamp(1rem, 3.5vw, 1.2rem); color: rgba(255, 255, 255, 0.9); }
+.hero-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+a.boton { display: inline-block; text-decoration: none; text-align: center; }
+.boton-hero { background: var(--color-boton-oscuro); border-color: var(--color-boton-oscuro); color: #001f40; box-shadow: none; }
+.boton-hero:hover { background: #8fb8e6; border-color: #8fb8e6; color: #001f40; box-shadow: none; }
+.boton-hero-borde { background: transparent; border: 2px solid #fff; color: #fff; box-shadow: none; }
+.boton-hero-borde:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; color: #fff; box-shadow: none; }
+.solo-sin-sesion { display: inline-block; }
+body:has(#barra-sesion:not([hidden])) .solo-sin-sesion { display: none; }
+@media (min-width: 800px) { .hero { padding: 72px 40px 140px; } }
+
+/* El contenido sube sobre el borde inferior del hero */
+.contenedor { position: relative; z-index: 2; margin-top: -76px; }
+@media (min-width: 800px) { .contenedor { margin-top: -96px; } #panel-activos, #panel-resueltos, #panel-mis, #panel-coincidencias { grid-column: 1 / -1; } }
+
+/* Tarjetas blancas de 16 px con sombra suave */
+.panel, #pantalla-login { border-radius: 16px; }
+
+/* Cuadrícula de reportes: foto (o bloque gris plata) arriba, texto debajo */
+.lista { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.tarjeta { background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 0 16px 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 31, 64, 0.08); }
+.tarjeta:hover { border: 1px solid #c8c8c8; box-shadow: 0 10px 24px rgba(0, 31, 64, 0.16); }
+.tarjeta::before {
+  content: ""; display: block; height: 112px; margin: 0 -16px 14px;
+  background: #c8c8c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23003060' stroke-opacity='0.55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center / 44px no-repeat;
+}
+.tarjeta h3, .tarjeta p { color: var(--color-texto); }
+.tarjeta p { color: var(--color-suave); }
+.tarjeta.resuelta { background: #f1f3f6; box-shadow: none; }
+.tarjeta.resuelta::before { background-color: #dde1e6; }
+.tarjeta.resuelta h3 { color: #4b5563; }
+[data-tema="oscuro"] .tarjeta { background: #1c2838; border-color: var(--color-borde); }
+[data-tema="oscuro"] .tarjeta::before { background-color: #2c3a4c; }
+[data-tema="oscuro"] .tarjeta.resuelta { background: #151d29; }
+.menu-anclas { scrollbar-width: none; }
+.menu-anclas::-webkit-scrollbar { display: none; }
