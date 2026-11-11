@@ -24,6 +24,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | autor | texto | sí (lo pone `logica.js`) | usuario de la sesión que creó el reporte |
 | estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
 | fechaResolucion | texto o `null` | no | fecha de hoy al marcar devuelto |
+| sugeridoA | lista de textos | no (lo pone `logica.js`) | usuarios a los que la oficina les sugirió este objeto (D-019); `[]` al crear |
 | reclamo | objeto o `null` | no (lo pone `logica.js`) | solo en encontrados: `{ usuario, fecha, estado, codigo }` |
 
 `reclamo.estado` es `"pendiente"`, `"aprobado"` o `"rechazado"`. `reclamo.codigo` es `null` hasta que el Administrador aprueba; ahí se genera un código de 4 dígitos. **La pantalla del Administrador no debe mostrar el código**: lo ve solo el Usuario que reclamó y lo dice en la oficina.
@@ -93,6 +94,7 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 | logica.js | listarMisReportes(filtros) | igual | reportes del usuario en sesión | pantalla del Usuario |
 | logica.js | listarCoincidencias(filtros) | igual | encontrados que coinciden con el usuario en sesión, más los que reclamó | pantalla del Usuario |
 | logica.js | obtenerReporte(id) | número | reporte o `null` | |
+| logica.js | sugerirCoincidencia(idEncontrado, idPerdido) | dos números | Resultado | solo Administrador (D-019). Le avisa al autor del perdido y agrega el encontrado a sus coincidencias (`sugeridoA`). Errores: objeto devuelto o inexistente, perdido no activo, "Ya le avisaste a … sobre este objeto." |
 | logica.js | reclamarObjeto(id) | número | Resultado | solo Usuario; solo encontrados activos; "Ya reclamaste este objeto."; "Otra persona ya está reclamando este objeto." |
 | logica.js | aprobarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente; genera el código |
 | logica.js | rechazarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente |

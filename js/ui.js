@@ -536,6 +536,35 @@ function pintarAccionesAdministrador(detalle, reporte) {
     detalle.appendChild(crear("p", "vacio", "El último reclamo (" + reclamo.usuario + ") fue rechazado."));
   }
   detalle.appendChild(acciones);
+  pintarSugerencia(detalle, reporte);
+}
+
+// El Administrador elige un reporte perdido y le avisa a su dueño que este objeto puede ser el suyo
+function pintarSugerencia(detalle, reporte) {
+  const perdidos = listarReportes({ estado: "activo", tipo: "perdido" });
+  detalle.appendChild(crear("h3", "", "Avisar a un usuario de una posible coincidencia"));
+  if (reporte.sugeridoA && reporte.sugeridoA.length > 0) {
+    detalle.appendChild(crear("p", "vacio", "Ya se avisó a: " + reporte.sugeridoA.join(", ") + "."));
+  }
+  if (perdidos.length === 0) {
+    detalle.appendChild(crear("p", "vacio", "No hay reportes perdidos activos."));
+    return;
+  }
+  const caja = crear("div", "acciones");
+  const lista = document.createElement("select");
+  lista.id = "campo-sugerir";
+  lista.setAttribute("aria-label", "Reporte perdido al que se le avisa");
+  perdidos.forEach(function (p) {
+    const opcion = document.createElement("option");
+    opcion.value = String(p.id);
+    opcion.textContent = p.nombre + " (" + p.autor + ", " + p.categoria + ")";
+    lista.appendChild(opcion);
+  });
+  caja.appendChild(lista);
+  caja.appendChild(crearBoton("Avisar a este usuario", "boton boton-secundario", function () {
+    resolverAccion(sugerirCoincidencia(reporte.id, lista.value), "Aviso enviado. El objeto ya aparece en las coincidencias de ese usuario.");
+  }));
+  detalle.appendChild(caja);
 }
 
 // ===== Notificaciones =====

@@ -153,6 +153,9 @@ function completarReporte(r) {
   if (typeof r.foto !== "string") {
     r.foto = "";
   }
+  if (!Array.isArray(r.sugeridoA)) {
+    r.sugeridoA = [];
+  }
   if (r.reclamo === undefined || typeof r.reclamo !== "object") {
     r.reclamo = null;
   }

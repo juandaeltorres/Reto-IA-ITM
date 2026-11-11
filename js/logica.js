@@ -302,7 +302,8 @@ function crearReporte(datos) {
     autor: sesion.usuario,
     estado: "activo",
     fechaResolucion: null,
-    reclamo: null
+    reclamo: null,
+    sugeridoA: []
   };
 
   // Primero se guarda; si no hay espacio (foto pesada), no se avisa a nadie.
@@ -423,7 +424,9 @@ function listarCoincidencias(filtros) {
     }
     var loReclame = r.reclamo !== null && r.reclamo.usuario === sesion.usuario;
     var coincide = r.estado === "activo" && misCategorias.indexOf(r.categoria) !== -1;
-    return loReclame || coincide;
+    // También los que la oficina le sugirió a este usuario (sugerirCoincidencia).
+    var sugerido = r.estado === "activo" && r.sugeridoA.indexOf(sesion.usuario) !== -1;
+    return loReclame || coincide || sugerido;
   });
   return filtrarYOrdenar(coincidencias, filtros);
 }
@@ -433,6 +436,44 @@ function obtenerReporte(id) {
   var lista = cargar();
   var pos = posicionPorId(lista, id);
   return pos === -1 ? null : lista[pos];
+}
+
+// ==================== Sugerencias de la oficina ====================
+
+// El administrador le avisa al dueño de un reporte perdido que un objeto encontrado puede ser el suyo.
+// El objeto pasa a aparecer en las coincidencias de ese usuario, aunque la categoría no sea la misma.
+function sugerirCoincidencia(idEncontrado, idPerdido) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
+  if (!esAdmin(sesion)) {
+    return resultadoError(["Solo el administrador puede avisar de una posible coincidencia."]);
+  }
+  var lista = cargar();
+  var posE = posicionPorId(lista, idEncontrado);
+  var posP = posicionPorId(lista, idPerdido);
+  if (posE === -1 || lista[posE].tipo !== "encontrado" || lista[posE].estado !== "activo") {
+    return resultadoError(["El objeto encontrado no existe o ya fue devuelto."]);
+  }
+  if (texto(idPerdido) === "" || posP === -1 || lista[posP].tipo !== "perdido" || lista[posP].estado !== "activo") {
+    return resultadoError(["Elige un reporte perdido que siga activo."]);
+  }
+  var encontrado = lista[posE];
+  var perdido = lista[posP];
+  if (texto(perdido.autor) === "") {
+    return resultadoError(["Ese reporte no tiene un usuario a quien avisar."]);
+  }
+  if (encontrado.sugeridoA.indexOf(perdido.autor) !== -1) {
+    return resultadoError(["Ya le avisaste a " + perdido.autor + " sobre este objeto."]);
+  }
+  encontrado.sugeridoA.push(perdido.autor);
+  if (guardar(lista) === false) {
+    return resultadoError([ERROR_SIN_ESPACIO]);
+  }
+  notificar(perdido.autor, "La oficina cree que \"" + encontrado.nombre + "\" puede ser tu objeto perdido \"" +
+    perdido.nombre + "\". Revísalo en tus coincidencias y reclámalo si es tuyo.", encontrado.id);
+  return resultadoOk(encontrado);
 }
 
 // ==================== Foto ====================
