@@ -50,7 +50,28 @@ function semilla() {
       descripcion: "Calculadora científica gris encontrada en un pupitre.",
       ubicacion: "Salones", fecha: "2026-11-10", contacto: "oficina", telefono: "6040000000",
       custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
-      fechaResolucion: null, reclamo: null }
+      fechaResolucion: null, reclamo: null },
+    // Ejemplos con foto (las fotos están en js/fotos-ejemplo.js, ya reducidas a 400 px)
+    { id: 9, tipo: "encontrado", nombre: "Mochila azul", categoria: "Bolsos y mochilas",
+      descripcion: "Mochila azul marino con el bolsillo frontal abierto, olvidada sobre una banca de concreto.",
+      ubicacion: "Zonas deportivas", fecha: "2026-11-10", contacto: "oficina", telefono: "6040000000",
+      custodia: "Estantería", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null, foto: FOTOS_EJEMPLO.mochila },
+    { id: 10, tipo: "perdido", nombre: "Llaves con llavero verde", categoria: "Llaves",
+      descripcion: "Cinco llaves con un llavero de tela verde, olvidadas sobre una mesa de madera.",
+      ubicacion: "Cafetería", fecha: "2026-11-10", contacto: "lector22", telefono: "3000000004",
+      custodia: "", autor: "lector22", estado: "activo",
+      fechaResolucion: null, reclamo: null, foto: FOTOS_EJEMPLO.llaves },
+    { id: 11, tipo: "encontrado", nombre: "Cuaderno rojo con esfero", categoria: "Otro",
+      descripcion: "Cuaderno de espiral con tapa roja y un esfero negro encima, encontrado en un escritorio.",
+      ubicacion: "Salones", fecha: "2026-11-09", contacto: "oficina", telefono: "6040000000",
+      custodia: "Mostrador de la oficina", autor: "oficina", estado: "activo",
+      fechaResolucion: null, reclamo: null, foto: FOTOS_EJEMPLO.cuaderno },
+    { id: 12, tipo: "perdido", nombre: "Botella metálica gris", categoria: "Otro",
+      descripcion: "Botella térmica gris con tapa plateada y un logo grabado, dejada sobre una mesa.",
+      ubicacion: "Biblioteca", fecha: "2026-11-09", contacto: "sofia_r", telefono: "3000000005",
+      custodia: "", autor: "sofia_r", estado: "activo",
+      fechaResolucion: null, reclamo: null, foto: FOTOS_EJEMPLO.botella }
   ];
 }
 
