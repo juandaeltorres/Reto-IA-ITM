@@ -1,13 +1,13 @@
 /* ===== Colores y medidas (cambiar aquí cambia toda la app) ===== */
 :root {
-  --color-fondo: #eef2f7;
+  --color-fondo: #f4f6f9;
   --color-panel: #ffffff;
   --color-texto: #1f2937;
   --color-suave: #5b6472;
-  --color-principal: #003762;          /* azul del logo ITM */
-  --color-principal-oscuro: #00243f;   /* hover y bordes */
+  --color-principal: #003060;          /* azul del logo ITM */
+  --color-principal-oscuro: #001f40;   /* hover y bordes */
   --color-principal-claro: #e6eef6;    /* fondo suave del azul (detalles) */
-  --color-acento: #c8c9c8;             /* gris del logo ITM (texto sobre él: siempre oscuro) */
+  --color-acento: #c8c8c8;             /* gris del logo ITM (texto sobre él: siempre oscuro) */
   --color-secundario: #f9a825;         /* ámbar: solo avisos (duplicado, notificación nueva) */
   --color-exito: #2e7d32;
   --color-exito-fondo: #e8f5e9;
@@ -16,6 +16,9 @@
   --color-error: #c62828;
   --color-error-fondo: #fdecea;
   --color-resuelto: #9ca3af;
+  --color-enlace: #3a6ea5;             /* azul vivo: solo enlaces y foco */
+  --color-oscuro: #101018;             /* superficie oscura de contraste */
+  --degradado-claro: linear-gradient(135deg, #e3eaf4, #c9d6ea);
   --radio: 14px;
   --radio-chico: 10px;
   --sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.06);
@@ -475,3 +478,89 @@ svg.logo-itm { height: 46px; width: 96px; color: var(--color-principal); }
 [data-tema="oscuro"] .notificacion.nueva { background: var(--color-aviso-fondo); }
 /* La tarjeta de inicio de sesión conserva su fondo y su borde aunque contenga la guía flotante */
 #pantalla-login { background: var(--color-panel); border: 1px solid var(--color-borde); border-top: 4px solid var(--color-principal); }
+
+/* ===== Estilo "landing": hero, espacio en blanco y tarjetas muy redondeadas (solo presentación) ===== */
+body { background: var(--color-fondo); font-family: system-ui, "Segoe UI", -apple-system, Roboto, Arial, sans-serif; }
+
+/* Cabecera hero: degradado azul marino, logo en tarjeta blanca (el logo trae fondo blanco) */
+.encabezado {
+  position: static;
+  background: radial-gradient(circle at 88% 0%, rgba(58, 110, 165, 0.5), transparent 55%), linear-gradient(135deg, #003060 0%, #001f40 100%);
+  backdrop-filter: none;
+  color: #fff;
+  border-bottom: 0;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 10px 30px rgba(0, 31, 64, 0.25);
+  padding: 28px 20px 32px;
+  row-gap: 4px;
+}
+.logo-itm { height: 62px; padding: 8px 14px; background: #fff; border-radius: 16px; object-fit: contain; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+.encabezado h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+.encabezado p { font-size: 1rem; color: rgba(255, 255, 255, 0.88); max-width: 34em; }
+.encabezado .barra-sesion { margin-top: 18px; color: #fff; }
+@media (max-width: 559px) {
+  .encabezado { grid-template-columns: 1fr; }
+  .logo-itm { grid-row: auto; grid-column: 1; justify-self: start; margin-bottom: 12px; }
+  .encabezado h1, .encabezado p { grid-column: 1; }
+}
+@media (min-width: 800px) {
+  .encabezado { padding: 36px 40px 40px; }
+  .encabezado .barra-sesion { margin-top: 0; }
+}
+
+/* Más aire entre bloques y tarjetas blancas de 20 px con sombra muy suave */
+.contenedor { gap: 24px; padding: 28px 16px 72px; }
+.panel { border: 1px solid rgba(0, 48, 96, 0.08); border-radius: 20px; padding: 24px; box-shadow: 0 6px 24px rgba(0, 31, 64, 0.06); }
+.panel h2 { font-size: 1.25rem; font-weight: 700; }
+#pantalla-login { border-top: 1px solid rgba(0, 48, 96, 0.08); padding: 32px 28px; box-shadow: 0 10px 34px rgba(0, 31, 64, 0.1); }
+
+/* Campos amplios con foco en el acento */
+input, select, textarea { padding: 13px 14px; border-radius: 12px; }
+input:focus, select:focus, textarea:focus { border-color: var(--color-enlace); box-shadow: 0 0 0 4px rgba(58, 110, 165, 0.25); }
+.boton:focus-visible, .boton-campana:focus-visible, .tarjeta:focus-visible, .desplegable summary:focus-visible { outline: 3px solid var(--color-enlace); outline-offset: 2px; }
+.boton { border-radius: 12px; padding: 12px 22px; }
+a { color: var(--color-enlace); }
+
+/* Reportes activos: tarjetas claras con degradado */
+.lista { gap: 14px; }
+.tarjeta { background: var(--degradado-claro); border: 0; border-radius: 20px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(0, 31, 64, 0.08); }
+.tarjeta:hover { border: 0; box-shadow: 0 10px 24px rgba(0, 31, 64, 0.18); }
+.tarjeta h3 { margin: 10px 0 4px; font-size: 1.15rem; font-weight: 700; color: #001f40; }
+.tarjeta p { color: #344256; font-size: 0.92rem; }
+.etiqueta { background: var(--color-principal); color: #fff; padding: 4px 12px; }
+
+/* Reportes resueltos: tonos apagados y "Devuelto" en verde (sin bajar el contraste del texto) */
+.tarjeta.resuelta { opacity: 1; background: #eceff3; border: 0; box-shadow: none; }
+.tarjeta.resuelta h3 { color: #4b5563; }
+.tarjeta.resuelta p { color: #5b6472; }
+.tarjeta.resuelta .etiqueta { background: #d5dae1; color: #374151; }
+.tarjeta.resuelta p:nth-of-type(2) { display: inline-block; margin-top: 6px; padding: 2px 12px; border-radius: 999px; background: var(--color-exito-fondo); color: #1b5e20; font-weight: 600; }
+
+/* Foto con bordes redondeados y recorte tipo "cover" */
+.foto-detalle { width: 100%; max-height: 280px; object-fit: cover; border: 0; border-radius: 16px; }
+
+/* Guía flotante: tarjeta oscura de contraste con texto blanco */
+.tutorial ol { background: var(--color-oscuro); color: #fff; border: 0; border-radius: 20px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); }
+.tutorial ol strong { color: #fff; }
+.tutorial ol em { color: #c8c8c8; }
+
+/* Evita el desborde horizontal en celular: la columna nunca es más ancha que la pantalla */
+.contenedor { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 800px) { .contenedor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.panel, .tarjeta, .desplegable summary { min-width: 0; }
+.resumen { overflow-wrap: normal; max-width: 45%; }
+
+/* ===== Estilo landing + modo claro/oscuro: ajustes para que los dos convivan ===== */
+/* El logo vectorial va dentro de su tarjeta blanca, siempre en azul oscuro */
+.encabezado svg.logo-itm { width: 122px; height: 62px; color: #003060; }
+/* En modo oscuro las tarjetas de reportes usan un degradado oscuro con texto claro */
+[data-tema="oscuro"] .tarjeta { background: linear-gradient(135deg, #223449, #182230); }
+[data-tema="oscuro"] .tarjeta h3 { color: var(--color-texto); }
+[data-tema="oscuro"] .tarjeta p { color: var(--color-suave); }
+[data-tema="oscuro"] .etiqueta { background: var(--color-principal); color: #06243d; }
+[data-tema="oscuro"] .tarjeta.resuelta { background: #151d29; }
+[data-tema="oscuro"] .tarjeta.resuelta h3 { color: var(--color-suave); }
+[data-tema="oscuro"] .tarjeta.resuelta .etiqueta { background: #2c3a4c; color: #c8d0da; }
+[data-tema="oscuro"] .tarjeta.resuelta p:nth-of-type(2) { background: var(--color-exito-fondo); color: var(--color-exito); }
+[data-tema="oscuro"] .panel { border-color: var(--color-borde); }
+[data-tema="oscuro"] .tutorial ol { border: 1px solid var(--color-borde); }
