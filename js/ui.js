@@ -144,7 +144,8 @@ function refrescar() {
   el("pantalla-login").hidden = Boolean(sesion);
   el("barra-sesion").hidden = !sesion;
   el("panel-formulario").hidden = !sesion;
-  el("panel-filtros").hidden = !sesion;
+  // Los filtros son solo del Administrador: el Usuario ve pocas cosas (lo suyo y sus coincidencias)
+  el("panel-filtros").hidden = !sesion || rol !== "administrador";
   el("panel-detalle").hidden = !sesion;
   document.querySelectorAll("[data-rol]").forEach(function (parte) {
     parte.hidden = !sesion || parte.dataset.rol !== rol;
@@ -309,8 +310,8 @@ function ocultarPreguntaDuplicado() {
 function leerFiltros() {
   return {
     tipo: rolActual() === "administrador" ? el("filtro-tipo").value : "",
-    categoria: el("filtro-categoria").value,
-    ubicacion: el("filtro-ubicacion").value
+    categoria: rolActual() === "administrador" ? el("filtro-categoria").value : "",
+    ubicacion: rolActual() === "administrador" ? el("filtro-ubicacion").value : ""
   };
 }
 
