@@ -631,3 +631,10 @@ body:has(#barra-sesion:not([hidden])) .solo-sin-sesion { display: none; }
 [data-tema="oscuro"] .tarjeta.resuelta { background: #151d29; }
 .menu-anclas { scrollbar-width: none; }
 .menu-anclas::-webkit-scrollbar { display: none; }
+/* ===== Filtros dentro de "Reportes activos": una barra compacta sobre la lista ===== */
+.barra-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px; padding: 12px; background: var(--color-principal-claro); border: 1px solid var(--color-borde); border-radius: var(--radio-chico); }
+.barra-filtros .campo { margin: 0; min-width: 0; }
+.barra-filtros label { font-size: 0.78rem; margin-bottom: 3px; }
+.barra-filtros select { padding: 8px 10px; font-size: 0.9rem; }
+.barra-filtros .boton { justify-self: start; padding: 9px 14px; }
+.nota-filtros { grid-column: 1 / -1; margin: 0; font-size: 0.8rem; color: var(--color-suave); }

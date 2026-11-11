@@ -1,5 +1,5 @@
 // datos.js — Persona A
-// Único módulo que toca localStorage. Contrato en docs/03-MODELO-DATOS.md (versión 2).
+// Único módulo que toca la base de datos (SQLite con sql.js, guardada en localStorage). Contrato en docs/03-MODELO-DATOS.md (versión 2).
 
 var CLAVE_REPORTES = "campusRescue.reportes";
 var CLAVE_NOTIFICACIONES = "campusRescue.notificaciones";
@@ -87,7 +87,92 @@ function semillaNotificaciones() {
   ];
 }
 
-// ---------- Ayudas internas ----------
+// ---------- Base de datos SQLite (sql.js) ----------
+// Los reportes y las notificaciones viven en una base SQLite que corre dentro del navegador
+// (librería js/lib/sql-asm.js, un solo archivo: no necesita servidor ni instalación).
+// La base completa se guarda como texto en localStorage (clave CLAVE_BD), así sobrevive a recargar.
+// Las funciones públicas (cargar, guardar, cargarNotificaciones...) conservan el mismo contrato de siempre.
+
+var CLAVE_BD = "campusRescue.sqlite";
+var SQL = null; // motor SQLite (lo entrega sql.js)
+var bd = null;  // base de datos abierta en esta pestaña
+
+// Columnas de la tabla reportes. Lo que un reporte tenga fuera de esta lista va en la columna "extra" (JSON),
+// así no se pierde ningún dato aunque el modelo crezca.
+var COLUMNAS_REPORTE = ["id", "tipo", "nombre", "categoria", "descripcion", "ubicacion", "fecha",
+  "contacto", "telefono", "foto", "custodia", "autor", "estado", "fechaResolucion", "cerradoPor"];
+// Listas y objetos: se guardan como JSON en su propia columna.
+var COLUMNAS_JSON = ["descartadoPor", "sugeridoA", "reclamo"];
+
+// El motor SQLite tarda un instante en quedar listo. Quien necesite la base (la pantalla)
+// se apunta con cuandoBaseLista(funcion): la función corre cuando el motor ya cargó.
+// Si el motor no carga (falta js/lib/sql-asm.js), se llama a siFalla.
+var esperandoBD = [];
+var falloBD = false;
+
+function cuandoBaseLista(funcion, siFalla) {
+  if (SQL) {
+    funcion();
+  } else if (falloBD) {
+    if (siFalla) { siFalla(); }
+  } else {
+    esperandoBD.push({ lista: funcion, falla: siFalla });
+  }
+}
+
+function avisarBD(cargo) {
+  falloBD = !cargo;
+  var pendientes = esperandoBD;
+  esperandoBD = [];
+  pendientes.forEach(function (p) {
+    if (cargo) { p.lista(); } else if (p.falla) { p.falla(); }
+  });
+}
+
+if (typeof initSqlJs === "function") {
+  initSqlJs().then(function (motor) { SQL = motor; avisarBD(true); }, function () { avisarBD(false); });
+} else {
+  falloBD = true;
+}
+
+function crearTablas() {
+  bd.run("CREATE TABLE IF NOT EXISTS reportes (" +
+    "pos INTEGER, id INTEGER PRIMARY KEY, tipo TEXT, nombre TEXT, categoria TEXT, descripcion TEXT, " +
+    "ubicacion TEXT, fecha TEXT, contacto TEXT, telefono TEXT, foto TEXT, custodia TEXT, autor TEXT, " +
+    "estado TEXT, fechaResolucion TEXT, cerradoPor TEXT, descartadoPor TEXT, sugeridoA TEXT, reclamo TEXT, extra TEXT)");
+  bd.run("CREATE TABLE IF NOT EXISTS notificaciones (" +
+    "pos INTEGER, id INTEGER PRIMARY KEY, para TEXT, mensaje TEXT, fecha TEXT, leida INTEGER, reporteId INTEGER)");
+}
+
+// ---------- Guardar la base completa en localStorage (como texto base64) ----------
+
+function bytesATexto(bytes) {
+  var texto = "";
+  for (var i = 0; i < bytes.length; i += 8192) {
+    texto += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  }
+  return btoa(texto);
+}
+
+function textoABytes(texto) {
+  var binario = atob(texto);
+  var bytes = new Uint8Array(binario.length);
+  for (var i = 0; i < binario.length; i++) {
+    bytes[i] = binario.charCodeAt(i);
+  }
+  return bytes;
+}
+
+// Devuelve true si se guardó y false si no (sin espacio o sin permiso). La app no se rompe.
+function guardarBD() {
+  try {
+    localStorage.setItem(CLAVE_BD, bytesATexto(bd.export()));
+    recordarFirma();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 // Lee una clave. Devuelve undefined si localStorage no está disponible y null si la clave no existe.
 function leerClave(clave) {
@@ -98,28 +183,17 @@ function leerClave(clave) {
   }
 }
 
-function escribirClave(clave, valor) {
-  // Devuelve true si se guardó y false si no (sin espacio o sin permiso). La app no se rompe.
-  try {
-    localStorage.setItem(clave, JSON.stringify(valor));
-    recordarFirma();
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
 // ---------- Aviso de cambios hechos en otra pestaña ----------
-// Cada segundo se compara lo guardado con lo último que vio esta pestaña.
-// Si otra pestaña cambió los reportes o las notificaciones, se lanza el evento "storage"
-// en esta ventana, que es el que la pantalla (ui.js) escucha para repintarse.
+// Cada segundo se compara la base guardada con la última que vio esta pestaña.
+// Si otra pestaña la cambió, esta recarga la base y lanza el evento "storage" en esta ventana,
+// que es el que la pantalla (ui.js) escucha para repintarse.
 // Se hace así porque, al abrir el archivo con doble clic, el navegador no siempre
 // avisa solo de los cambios entre pestañas.
 
 var firmaDatos = null;
 
 function calcularFirma() {
-  return String(leerClave(CLAVE_REPORTES)) + "|" + String(leerClave(CLAVE_NOTIFICACIONES));
+  return String(leerClave(CLAVE_BD));
 }
 
 // Anota el estado actual como "ya visto" (se llama tras cada guardado propio).
@@ -128,9 +202,13 @@ function recordarFirma() {
 }
 
 function revisarCambiosExternos() {
+  if (!SQL) {
+    return; // el motor todavía no está listo: no hay nada que repintar
+  }
   var actual = calcularFirma();
   if (actual !== firmaDatos) {
     firmaDatos = actual;
+    bd = null; // la próxima lectura vuelve a abrir la base con lo que guardó la otra pestaña
     window.dispatchEvent(new Event("storage"));
   }
 }
@@ -141,12 +219,16 @@ if (typeof window !== "undefined") {
   window.addEventListener("storage", function (evento) {
     if (evento.isTrusted) {
       recordarFirma();
+      bd = null;
     }
   });
   setInterval(revisarCambiosExternos, 1000);
 }
 
+// ---------- Abrir la base ----------
+
 // Convierte el texto guardado en una lista de objetos con id numérico (descarta lo dañado).
+// Se usa para pasar a SQL los datos guardados con la versión anterior (JSON en localStorage).
 function listaDesdeTexto(texto) {
   try {
     var lista = JSON.parse(texto);
@@ -187,49 +269,176 @@ function completarReporte(r) {
   return r;
 }
 
+// Deja lista la base de esta pestaña: la lee de localStorage, o la crea (con los datos
+// de la versión anterior si existen, o con la semilla la primera vez).
+function abrirBD() {
+  if (bd) {
+    return;
+  }
+  if (!SQL) {
+    throw new Error("No cargó SQLite. Revisa que exista js/lib/sql-asm.js y que index.html lo cargue antes de datos.js.");
+  }
+  var guardada = leerClave(CLAVE_BD);
+  if (typeof guardada === "string") {
+    try {
+      bd = new SQL.Database(textoABytes(guardada));
+      bd.exec("SELECT COUNT(*) FROM reportes"); // si la base está dañada, falla aquí
+      return;
+    } catch (e) {
+      bd = null;
+    }
+    // Base dañada: se empieza vacía (igual que antes con un JSON dañado).
+    bd = new SQL.Database();
+    crearTablas();
+    return;
+  }
+  bd = new SQL.Database();
+  crearTablas();
+  var viejosReportes = leerClave("campusRescue.reportes");
+  if (typeof viejosReportes === "string") {
+    // Datos de la versión sin SQL: se pasan a las tablas y la clave vieja queda como respaldo.
+    llenarReportes(listaDesdeTexto(viejosReportes).map(completarReporte));
+    llenarNotificaciones(listaDesdeTexto(leerClave("campusRescue.notificaciones")));
+  } else {
+    llenarReportes(semilla().map(completarReporte));
+    llenarNotificaciones(semillaNotificaciones());
+  }
+  guardarBD();
+}
+
 // ---------- Reportes ----------
+
+function valorSql(v) {
+  return v === undefined ? null : v;
+}
+
+// Reemplaza todos los reportes de la tabla por la lista dada (en una sola transacción).
+function llenarReportes(lista) {
+  var columnas = ["pos"].concat(COLUMNAS_REPORTE, COLUMNAS_JSON, ["extra"]);
+  var sql = "INSERT INTO reportes (" + columnas.join(", ") + ") VALUES (" +
+    columnas.map(function () { return "?"; }).join(", ") + ")";
+  bd.run("BEGIN");
+  try {
+    bd.run("DELETE FROM reportes");
+    var instruccion = bd.prepare(sql);
+    lista.forEach(function (r, posicion) {
+      var extra = {};
+      Object.keys(r).forEach(function (k) {
+        if (COLUMNAS_REPORTE.indexOf(k) === -1 && COLUMNAS_JSON.indexOf(k) === -1) {
+          extra[k] = r[k];
+        }
+      });
+      var valores = [posicion];
+      COLUMNAS_REPORTE.forEach(function (k) { valores.push(valorSql(r[k])); });
+      COLUMNAS_JSON.forEach(function (k) { valores.push(JSON.stringify(valorSql(r[k]))); });
+      valores.push(JSON.stringify(extra));
+      instruccion.run(valores);
+    });
+    instruccion.free();
+    bd.run("COMMIT");
+  } catch (e) {
+    bd.run("ROLLBACK");
+    throw e;
+  }
+}
 
 // Devuelve la lista guardada. La primera vez guarda y devuelve la semilla.
 function cargar() {
-  var texto = leerClave(CLAVE_REPORTES);
-  if (texto === undefined) {
+  abrirBD();
+  var resultado = bd.exec("SELECT " + COLUMNAS_REPORTE.concat(COLUMNAS_JSON, ["extra"]).join(", ") +
+    " FROM reportes ORDER BY pos");
+  if (resultado.length === 0) {
     return [];
   }
-  if (texto === null) {
-    var inicial = semilla().map(completarReporte);
-    guardar(inicial);
-    guardarNotificaciones(semillaNotificaciones());
-    return inicial;
-  }
-  return listaDesdeTexto(texto).map(completarReporte);
+  var nombres = resultado[0].columns;
+  return resultado[0].values.map(function (fila) {
+    var r = {};
+    nombres.forEach(function (nombre, i) {
+      var valor = fila[i];
+      if (nombre === "extra") {
+        var extra = JSON.parse(valor || "{}");
+        Object.keys(extra).forEach(function (k) { r[k] = extra[k]; });
+      } else if (COLUMNAS_JSON.indexOf(nombre) !== -1) {
+        r[nombre] = valor === null ? null : JSON.parse(valor);
+      } else if (valor !== null) {
+        r[nombre] = valor;
+      } else if (nombre === "fechaResolucion") {
+        r[nombre] = null;
+      }
+    });
+    return completarReporte(r);
+  });
 }
 
 // Guarda la lista. Devuelve false si no hubo espacio (puede pasar con fotos muy pesadas).
 function guardar(lista) {
-  return escribirClave(CLAVE_REPORTES, lista);
+  abrirBD();
+  try {
+    llenarReportes(lista);
+  } catch (e) {
+    return false;
+  }
+  if (guardarBD()) {
+    return true;
+  }
+  // No se pudo guardar: se descarta el cambio en memoria para que la pantalla
+  // siga mostrando lo que de verdad quedó guardado.
+  bd = null;
+  return false;
 }
 
 // Reemplaza reportes y notificaciones por los datos de ejemplo. No cierra la sesión.
 function restaurarEjemplos() {
+  abrirBD();
   var inicial = semilla().map(completarReporte);
-  guardar(inicial);
-  guardarNotificaciones(semillaNotificaciones());
+  llenarReportes(inicial);
+  llenarNotificaciones(semillaNotificaciones());
+  guardarBD();
   return inicial;
 }
 
 // ---------- Notificaciones ----------
 
+function llenarNotificaciones(lista) {
+  bd.run("BEGIN");
+  try {
+    bd.run("DELETE FROM notificaciones");
+    var instruccion = bd.prepare("INSERT INTO notificaciones (pos, id, para, mensaje, fecha, leida, reporteId) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    lista.forEach(function (n, posicion) {
+      instruccion.run([posicion, n.id, valorSql(n.para), valorSql(n.mensaje), valorSql(n.fecha),
+        n.leida ? 1 : 0, valorSql(n.reporteId)]);
+    });
+    instruccion.free();
+    bd.run("COMMIT");
+  } catch (e) {
+    bd.run("ROLLBACK");
+    throw e;
+  }
+}
+
 function cargarNotificaciones() {
-  var texto = leerClave(CLAVE_NOTIFICACIONES);
-  if (texto === undefined || texto === null) {
+  abrirBD();
+  var resultado = bd.exec("SELECT id, para, mensaje, fecha, leida, reporteId FROM notificaciones ORDER BY pos");
+  if (resultado.length === 0) {
     return [];
   }
-  return listaDesdeTexto(texto);
+  return resultado[0].values.map(function (f) {
+    return { id: f[0], para: f[1], mensaje: f[2], fecha: f[3], leida: f[4] === 1, reporteId: f[5] };
+  });
 }
 
 function guardarNotificaciones(lista) {
-  escribirClave(CLAVE_NOTIFICACIONES, lista);
+  abrirBD();
+  try {
+    llenarNotificaciones(lista);
+  } catch (e) {
+    return;
+  }
+  if (!guardarBD()) {
+    bd = null; // igual que en guardar(): no dejar en memoria lo que no se guardó
+  }
 }
+
 
 // ---------- Sesión ----------
 

@@ -735,7 +735,12 @@ function iniciar() {
   refrescar();
 }
 
-document.addEventListener("DOMContentLoaded", iniciar);
+// La pantalla arranca cuando la página y la base de datos (SQLite) están listas
+document.addEventListener("DOMContentLoaded", function () {
+  cuandoBaseLista(iniciar, function () {
+    mostrarErrores(["No se pudo cargar la base de datos. Revisa que exista el archivo js/lib/sql-asm.js y recarga la página."]);
+  });
+});
 
 // "Mostrar contraseña": deja ver lo que se escribe en el inicio de sesión
 document.addEventListener("DOMContentLoaded", function () {

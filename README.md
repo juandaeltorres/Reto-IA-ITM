@@ -2,7 +2,7 @@
 
 Aplicación web para reportar y recuperar **objetos perdidos y encontrados en el campus** del ITM. Hecha para el reto *Prompt & Solve* (ITM + SoftServe, 11-nov-2026) con agentes de IA.
 
-Es HTML + CSS + JavaScript puro, sin frameworks ni servidor. Los datos se guardan en el navegador (localStorage).
+Es HTML + CSS + JavaScript puro, sin frameworks ni servidor. Los datos viven en una base de datos SQL (SQLite, con la librería sql.js incluida en `js/lib/`) que corre dentro del navegador y se guarda en el propio navegador (localStorage). No hay que instalar nada: se abre `index.html` con doble clic.
 
 ## Puesta en marcha
 
@@ -66,7 +66,8 @@ css/estilos.css    estilos con la identidad del ITM
 img/logo-itm.png   logo anterior (ya no se usa en la pantalla; el del encabezado es un vectorial dentro de index.html)
 img/icono-itm.svg  ícono de la pestaña del navegador
 js/fotos-ejemplo.js fotos de los datos de ejemplo
-js/datos.js        guardado en localStorage y datos de ejemplo
+js/datos.js        base de datos SQLite (tablas reportes y notificaciones) y datos de ejemplo
+js/lib/sql-asm.js  librería SQLite para el navegador (sql.js 1.16.0); no se edita
 js/logica.js       reglas, validaciones, reclamos, coincidencias y notificaciones
 js/ui.js           pantalla, eventos y mensajes de error
 docs/              decisiones, modelo de datos y hoja de ruta del proyecto

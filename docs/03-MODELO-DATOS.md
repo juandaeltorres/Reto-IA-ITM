@@ -66,22 +66,24 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 ## Almacenamiento
 | Clave de localStorage | Contenido |
 |---|---|
-| `campusRescue.reportes` | lista de reportes |
-| `campusRescue.notificaciones` | lista de notificaciones |
+| `campusRescue.sqlite` | **(D-027)** base SQLite completa (tablas `reportes` y `notificaciones`) guardada como texto base64. Reemplaza a las dos claves siguientes, que solo se leen una vez para migrar |
+| `campusRescue.reportes` | (versión anterior) lista de reportes en JSON |
+| `campusRescue.notificaciones` | (versión anterior) lista de notificaciones en JSON |
 | `campusRescue.sesion` | sesión actual. **Va en sessionStorage, no en localStorage (D-017):** es propia de cada pestaña, sigue al recargar y se pierde al cerrar la pestaña. Permite tener una pestaña de Administrador y otra de Usuario a la vez, compartiendo los reportes |
 
 Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `matefan`, `motero` y `corredor`) y 2 notificaciones. Para probar rápido: entrar como usuario `matefan` muestra una coincidencia (la calculadora). Los reportes guardados con la versión anterior se completan solos al cargar (`autor`, `custodia`, `reclamo`).
 
 ## Contrato entre módulos
 - Sin `import`/`export`: funciones globales. Orden en `index.html`: `js/datos.js`, `js/logica.js`, `js/ui.js`.
-- Solo `datos.js` toca localStorage; `ui.js` solo llama a `logica.js` y a `restaurarEjemplos()`.
+- Solo `datos.js` toca la base de datos y localStorage; `ui.js` solo llama a `logica.js` y a `restaurarEjemplos()`.
 - **Sincronización entre pestañas:** `datos.js` revisa cada segundo si otra pestaña cambió los reportes o las notificaciones y, si es así, lanza el evento `storage` en la ventana. `ui.js` solo tiene que escuchar `window.addEventListener("storage", ...)` y repintar (ya lo hace). Los guardados propios no lo disparan.
 - `logica.js` lee la sesión por dentro: **no hay que pasarle el usuario**. Sin sesión, las funciones que guardan devuelven el error "Debes iniciar sesión."
 - "Resultado" = `{ ok, errores, reporte }` (`errores` es una lista de textos en español).
 
 | Módulo | Función | Entrada | Salida | Errores o notas |
 |---|---|---|---|---|
-| datos.js | cargar() / guardar(lista) | — / lista | lista / — | siembra la semilla la primera vez; JSON dañado = lista vacía |
+| datos.js | cuandoBaseLista(funcion, siFalla) | dos funciones | — | **D-028:** corre `funcion` cuando el motor SQLite ya cargó (o `siFalla` si no se pudo). La pantalla arranca con ella; antes de eso no se puede llamar a `cargar()` |
+| datos.js | cargar() / guardar(lista) | — / lista | lista / — | siembra la semilla la primera vez; base dañada = lista vacía. **D-027:** internamente es SQLite (tabla `reportes`; las listas y el reclamo van como JSON en su columna); `guardar` devuelve `false` si no hubo espacio |
 | datos.js | restaurarEjemplos() | — | lista | reemplaza reportes y notificaciones por la semilla (no cierra la sesión) |
 | datos.js | cargarNotificaciones() / guardarNotificaciones(lista), cargarSesion() / guardarSesion(s) / borrarSesion() | | | internas de `logica.js`; `ui.js` no las usa |
 | logica.js | ROLES, CATEGORIAS, UBICACIONES, CUSTODIAS | — | listas de textos | para los desplegables |

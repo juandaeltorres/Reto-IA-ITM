@@ -128,7 +128,7 @@
         <summary><h2 id="titulo-ayuda-admin" class="titulo-ayuda">¿Cómo funciona? Guía del Administrador</h2><span class="resumen">Ver los pasos</span></summary>
         <ol>
           <li><strong>Registra</strong> cada objeto encontrado con su lugar de custodia en "Registrar objeto encontrado".</li>
-          <li>Usa los <strong>Filtros</strong> (tipo, categoría, ubicación) para localizar un reporte y ábrelo para ver el detalle.</li>
+          <li>Abre <strong>Reportes activos</strong> y usa los filtros de arriba (tipo, categoría, ubicación) para localizar un reporte; ábrelo para ver el detalle.</li>
           <li>Si un objeto parece ser de alguien, elígelo en el detalle y pulsa <strong>Avisar a este usuario</strong>.</li>
           <li>En <strong>Reclamos</strong>, pulsa <strong>Aprobar</strong> o <strong>Rechazar</strong>. Al aprobar, el usuario recibe un código que tú no ves.</li>
           <li>Para entregar, pide el código, escríbelo y pulsa <strong>Entregar</strong>. El objeto pasa a "Reportes resueltos".</li>
@@ -216,31 +216,6 @@
       </details>
     </section>
 
-    <!-- Filtros de las listas -->
-    <section class="panel" id="panel-filtros" hidden aria-labelledby="titulo-filtros">
-      <!-- Menú desplegable: se abre y se cierra con clic en "Filtros" -->
-      <details class="desplegable">
-      <summary><h2 id="titulo-filtros">Filtros</h2></summary>
-      <div class="campo" data-rol="administrador" hidden>
-        <label for="filtro-tipo">Tipo</label>
-        <select id="filtro-tipo">
-          <option value="">Todos</option>
-          <option value="perdido">Perdido</option>
-          <option value="encontrado">Encontrado</option>
-        </select>
-      </div>
-      <div class="campo">
-        <label for="filtro-categoria">Categoría</label>
-        <select id="filtro-categoria"><option value="">Todas</option></select>
-      </div>
-      <div class="campo">
-        <label for="filtro-ubicacion">Ubicación</label>
-        <select id="filtro-ubicacion"><option value="">Todas</option></select>
-      </div>
-      <button type="button" class="boton boton-secundario" id="btn-limpiar-filtros">Limpiar filtros</button>
-      </details>
-    </section>
-
     <!-- USUARIO: sus reportes -->
     <section class="panel" id="panel-mis" data-rol="usuario" hidden aria-labelledby="titulo-mis">
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
@@ -276,6 +251,27 @@
       <!-- Desplegable: el recuadro muestra el resumen; clic en el título para abrir o cerrar -->
       <details class="desplegable">
       <summary><h2 id="titulo-activos">Reportes activos</h2><span class="resumen" id="resumen-activos"></span></summary>
+      <!-- Filtros dentro de la sección de reportes (solo Administrador). También filtran "Reportes resueltos" -->
+      <div class="barra-filtros" id="panel-filtros" hidden role="group" aria-label="Filtros de los reportes">
+        <div class="campo" data-rol="administrador" hidden>
+          <label for="filtro-tipo">Tipo</label>
+          <select id="filtro-tipo">
+            <option value="">Todos</option>
+            <option value="perdido">Perdido</option>
+            <option value="encontrado">Encontrado</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-categoria">Categoría</label>
+          <select id="filtro-categoria"><option value="">Todas</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ubicacion">Ubicación</label>
+          <select id="filtro-ubicacion"><option value="">Todas</option></select>
+        </div>
+        <button type="button" class="boton boton-secundario boton-chico" id="btn-limpiar-filtros">Limpiar filtros</button>
+        <p class="nota-filtros">Los filtros también se aplican a "Reportes resueltos".</p>
+      </div>
       <div id="lista-activos" class="lista"></div>
       <p id="vacio-activos" class="vacio" hidden>No hay reportes activos con esos filtros.</p>
       </details>
@@ -309,6 +305,7 @@
 
   <!-- Módulos en este orden: datos, lógica, interfaz -->
   <script src="js/fotos-ejemplo.js"></script>
+  <script src="js/lib/sql-asm.js"></script>
   <script src="js/datos.js"></script>
   <script src="js/logica.js"></script>
   <script src="js/ui.js"></script>
