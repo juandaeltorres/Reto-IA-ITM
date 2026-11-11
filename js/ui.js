@@ -1,4 +1,5 @@
-// ui.js — Pantalla, eventos y mensajes de error (Persona B).
+// ui.js — Pantalla, eventos y mensajes (Persona B). Versión 2 (D-015).
+// Tres pantallas dentro de index.html: login, Usuario y Administrador.
 // Solo llama a funciones de logica.js y a restaurarEjemplos() de datos.js.
 // Nunca toca localStorage directamente.
 
@@ -17,6 +18,17 @@ function crear(etiqueta, clase, texto) {
   return e;
 }
 
+// Crea un botón con su acción
+function crearBoton(texto, clase, accion) {
+  const b = crear("button", clase, texto);
+  b.type = "button";
+  b.addEventListener("click", function (e) {
+    e.stopPropagation(); // que no abra el detalle si está dentro de una tarjeta
+    accion();
+  });
+  return b;
+}
+
 // Quita tildes y pasa a minúsculas para comparar textos
 function normalizar(texto) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -31,7 +43,16 @@ function hoyTexto() {
 }
 
 // Campos del formulario: nombre en los datos -> sufijo del id
-const CAMPOS = ["tipo", "nombre", "categoria", "descripcion", "ubicacion", "fecha", "contacto"];
+const CAMPOS = ["tipo", "nombre", "categoria", "descripcion", "ubicacion", "fecha", "contacto", "custodia"];
+
+// Id del reporte que se ve en el detalle (null si ninguno)
+let detalleActual = null;
+
+// Rol de la sesión actual: "usuario", "administrador" o null (sin sesión)
+function rolActual() {
+  const sesion = obtenerSesion();
+  return sesion ? sesion.rol : null;
+}
 
 // ===== Avisos y errores =====
 
@@ -74,7 +95,89 @@ function mostrarErroresFormulario(errores) {
   mostrarErrores(sueltos);
 }
 
+// Resultado de una acción de lógica: muestra el error o el éxito y repinta todo
+function resolverAccion(resultado, mensajeExito) {
+  if (!resultado.ok) {
+    mostrarErrores(resultado.errores);
+    return false;
+  }
+  mostrarErrores([mensajeExito], true);
+  refrescar();
+  return true;
+}
+
+// ===== Pantalla: inicio y cierre de sesión =====
+
+// Se ejecuta al enviar el login
+function alIniciarSesion(evento) {
+  evento.preventDefault();
+  const resultado = iniciarSesion(el("login-usuario").value, el("login-rol").value, el("login-clave").value);
+  if (!resultado.ok) {
+    mostrarErrores(resultado.errores);
+    return;
+  }
+  el("form-login").reset();
+  limpiarFiltros();
+  detalleActual = null;
+  mostrarErrores(["Bienvenido, " + resultado.sesion.usuario + "."], true);
+  refrescar();
+}
+
+// Se ejecuta al pulsar "Cerrar sesión"
+function alCerrarSesion() {
+  cerrarSesion();
+  detalleActual = null;
+  limpiarFormulario();
+  ocultarPreguntaDuplicado();
+  limpiarFiltros();
+  el("panel-notificaciones").hidden = true;
+  mostrarErrores([]);
+  refrescar();
+}
+
+// Muestra u oculta cada parte según la sesión (login / Usuario / Administrador) y repinta
+function refrescar() {
+  const sesion = obtenerSesion();
+  const rol = sesion ? sesion.rol : null;
+
+  el("pantalla-login").hidden = Boolean(sesion);
+  el("barra-sesion").hidden = !sesion;
+  el("panel-formulario").hidden = !sesion;
+  el("panel-filtros").hidden = !sesion;
+  el("panel-detalle").hidden = !sesion;
+  document.querySelectorAll("[data-rol]").forEach(function (parte) {
+    parte.hidden = !sesion || parte.dataset.rol !== rol;
+  });
+
+  if (!sesion) {
+    el("panel-notificaciones").hidden = true;
+    return;
+  }
+
+  el("texto-sesion").textContent = sesion.usuario + " · " + (rol === "administrador" ? "Administrador" : "Usuario");
+  prepararFormulario(rol);
+  mostrarListas();
+  actualizarContador();
+  if (!el("panel-notificaciones").hidden) pintarNotificaciones();
+  if (detalleActual !== null) {
+    mostrarDetalle(detalleActual);
+  } else {
+    pintarDetalleVacio();
+  }
+}
+
 // ===== Formulario =====
+
+// Ajusta el formulario al rol: el Usuario reporta perdidos; el Administrador, encontrados con custodia
+function prepararFormulario(rol) {
+  const tipo = el("campo-tipo");
+  tipo.value = rol === "administrador" ? "encontrado" : "perdido";
+  tipo.disabled = true;
+  el("caja-custodia").hidden = rol !== "administrador";
+  el("titulo-form").textContent = rol === "administrador"
+    ? "Registrar objeto encontrado"
+    : "Reportar objeto perdido";
+}
 
 // Lee los valores del formulario en un objeto (todo texto)
 function leerFormulario() {
@@ -82,13 +185,18 @@ function leerFormulario() {
   CAMPOS.forEach(function (campo) {
     datos[campo] = el("campo-" + campo).value;
   });
+  // Los perdidos no llevan lugar de custodia
+  if (datos.tipo !== "encontrado") datos.custodia = "";
   return datos;
 }
 
-// Deja el formulario vacío y sin errores
+// Deja el formulario vacío, con la fecha de hoy y sin errores
 function limpiarFormulario() {
   el("form-reporte").reset();
+  el("campo-fecha").value = hoyTexto();
   limpiarErroresCampos();
+  const rol = rolActual();
+  if (rol) prepararFormulario(rol);
 }
 
 // Llena un <select> con una lista de textos
@@ -101,7 +209,7 @@ function llenarSelect(select, lista) {
   });
 }
 
-// Se ejecuta al enviar el formulario
+// Se ejecuta al enviar el formulario de reporte
 function alEnviarFormulario(evento) {
   evento.preventDefault();
   ocultarPreguntaDuplicado();
@@ -126,8 +234,7 @@ function alEnviarFormulario(evento) {
 
 // Guarda un reporte nuevo y refresca la pantalla
 function guardarNuevo(datos) {
-  const resultado = crearReporte(datos);
-  terminarGuardado(resultado, "Reporte guardado.");
+  terminarGuardado(crearReporte(datos), "Reporte guardado.");
 }
 
 // Cierra el guardado: muestra errores o éxito, limpia y repinta
@@ -138,9 +245,9 @@ function terminarGuardado(resultado, mensajeExito) {
   }
   ocultarPreguntaDuplicado();
   limpiarFormulario();
+  detalleActual = resultado.reporte.id;
+  refrescar();
   mostrarErrores([mensajeExito], true);
-  mostrarLista();
-  mostrarDetalle(resultado.reporte.id);
 }
 
 // ===== Pregunta de posible duplicado (D-011) =====
@@ -181,26 +288,27 @@ function ocultarPreguntaDuplicado() {
 
 // ===== Filtros y listas =====
 
-// Lee los tres filtros
+// Lee los filtros (el tipo solo existe para el Administrador)
 function leerFiltros() {
   return {
-    tipo: el("filtro-tipo").value,
+    tipo: rolActual() === "administrador" ? el("filtro-tipo").value : "",
     categoria: el("filtro-categoria").value,
     ubicacion: el("filtro-ubicacion").value
   };
 }
 
 // Crea la tarjeta de un reporte (clic o Enter abre el detalle)
-function crearTarjeta(reporte) {
+// "extra" es una función opcional que agrega textos o botones a la tarjeta
+function crearTarjeta(reporte, extra) {
   const tarjeta = crear("article", "tarjeta" + (reporte.estado === "devuelto" ? " resuelta" : ""));
   tarjeta.tabIndex = 0;
   tarjeta.appendChild(crear("span", "etiqueta", reporte.tipo === "perdido" ? "Perdido" : "Encontrado"));
   tarjeta.appendChild(crear("h3", "", reporte.nombre));
   tarjeta.appendChild(crear("p", "", reporte.categoria + " · " + reporte.ubicacion));
-  const fecha = reporte.estado === "devuelto"
+  tarjeta.appendChild(crear("p", "", reporte.estado === "devuelto"
     ? "Devuelto el " + reporte.fechaResolucion
-    : reporte.fecha;
-  tarjeta.appendChild(crear("p", "", fecha));
+    : reporte.fecha));
+  if (extra) extra(tarjeta, reporte);
   tarjeta.addEventListener("click", function () { mostrarDetalle(reporte.id); });
   tarjeta.addEventListener("keydown", function (e) {
     if (e.key === "Enter") mostrarDetalle(reporte.id);
@@ -209,20 +317,54 @@ function crearTarjeta(reporte) {
 }
 
 // Pinta una lista y muestra u oculta su mensaje de "vacío"
-function pintarLista(idLista, idVacio, reportes) {
+function pintarLista(idLista, idVacio, reportes, extra) {
   const lista = el(idLista);
   lista.innerHTML = "";
-  reportes.forEach(function (r) { lista.appendChild(crearTarjeta(r)); });
+  reportes.forEach(function (r) { lista.appendChild(crearTarjeta(r, extra)); });
   el(idVacio).hidden = reportes.length > 0;
 }
 
-// Pinta activos y resueltos con los filtros actuales
-function mostrarLista() {
+// Línea de estado del reclamo en una tarjeta
+function agregarEstadoReclamo(tarjeta, reporte) {
+  if (reporte.reclamo) {
+    tarjeta.appendChild(crear("p", "", "Reclamo " + reporte.reclamo.estado + " (" + reporte.reclamo.usuario + ")"));
+  }
+}
+
+// En "Reclamos" del Administrador: texto del reclamo y, si está pendiente, Aprobar y Rechazar
+function extraReclamo(tarjeta, reporte) {
+  agregarEstadoReclamo(tarjeta, reporte);
+  if (reporte.reclamo.estado === "pendiente") {
+    const caja = crear("div", "acciones");
+    caja.appendChild(crearBoton("Aprobar", "boton boton-chico", function () {
+      resolverAccion(aprobarReclamo(reporte.id), "Reclamo aprobado. El usuario recibió su código.");
+    }));
+    caja.appendChild(crearBoton("Rechazar", "boton boton-secundario boton-chico", function () {
+      resolverAccion(rechazarReclamo(reporte.id), "Reclamo rechazado.");
+    }));
+    tarjeta.appendChild(caja);
+  } else {
+    tarjeta.appendChild(crear("p", "vacio", "Abre el detalle para entregar con el código."));
+  }
+}
+
+// Pinta las listas de la pantalla que corresponde al rol
+function mostrarListas() {
   const filtros = leerFiltros();
-  pintarLista("lista-activos", "vacio-activos",
-    listarReportes(Object.assign({ estado: "activo" }, filtros)));
-  pintarLista("lista-resueltos", "vacio-resueltos",
-    listarReportes(Object.assign({ estado: "devuelto" }, filtros)));
+  if (rolActual() === "administrador") {
+    pintarLista("lista-activos", "vacio-activos",
+      listarReportes(Object.assign({ estado: "activo" }, filtros)), agregarEstadoReclamo);
+    pintarLista("lista-resueltos", "vacio-resueltos",
+      listarReportes(Object.assign({ estado: "devuelto" }, filtros)));
+    // Reclamos por atender: pendientes (aprobar o rechazar) y aprobados (entregar)
+    const porAtender = listarReportes({ estado: "activo" }).filter(function (r) {
+      return r.reclamo && (r.reclamo.estado === "pendiente" || r.reclamo.estado === "aprobado");
+    });
+    pintarLista("lista-reclamos", "vacio-reclamos", porAtender, extraReclamo);
+  } else {
+    pintarLista("lista-mis-reportes", "vacio-mis-reportes", listarMisReportes(filtros));
+    pintarLista("lista-coincidencias", "vacio-coincidencias", listarCoincidencias(filtros), agregarEstadoReclamo);
+  }
 }
 
 // Deja los filtros en "Todos" y repinta
@@ -230,100 +372,190 @@ function limpiarFiltros() {
   el("filtro-tipo").value = "";
   el("filtro-categoria").value = "";
   el("filtro-ubicacion").value = "";
-  mostrarLista();
+  if (obtenerSesion()) mostrarListas();
 }
 
-// ===== Rol (RF-05) =====
+// ===== Detalle y acciones =====
 
-// Rol actual: "usuario" (crea y consulta) o "administrador" (además marca devuelto).
-// No se guarda: al recargar vuelve a "usuario".
-let rolActual = "usuario";
-
-function esAdministrador() {
-  return rolActual === "administrador";
+function pintarDetalleVacio() {
+  el("detalle").innerHTML = "";
+  el("detalle").appendChild(crear("p", "vacio", "Elige un reporte para ver su detalle."));
 }
 
-// Aplica el rol: muestra u oculta lo exclusivo del administrador y repinta el detalle
-function aplicarRol() {
-  el("panel-restaurar").hidden = !esAdministrador();
-  if (detalleActual !== null) mostrarDetalle(detalleActual);
+// Una fila "Título: valor" del detalle
+function agregarFila(contenedor, titulo, valor) {
+  const p = crear("p", "");
+  p.appendChild(crear("strong", "", titulo + ": "));
+  p.appendChild(document.createTextNode(valor));
+  contenedor.appendChild(p);
 }
 
-// ===== Detalle =====
-
-// Id del reporte que se ve en el detalle (null si ninguno)
-let detalleActual = null;
-
-// Muestra todos los datos de un reporte; si está activo, ofrece "Marcar devuelto"
+// Muestra todos los datos de un reporte y las acciones que permite su rol
 function mostrarDetalle(id) {
+  const sesion = obtenerSesion();
   const reporte = obtenerReporte(id);
   const detalle = el("detalle");
   detalle.innerHTML = "";
   detalleActual = reporte ? reporte.id : null;
+  if (!sesion) return;
   if (!reporte) {
     mostrarErrores(["El reporte no existe."]);
-    detalle.appendChild(crear("p", "vacio", "Elige un reporte para ver su detalle."));
+    pintarDetalleVacio();
     return;
   }
+  const esAdministrador = sesion.rol === "administrador";
 
   detalle.appendChild(crear("h3", "", reporte.nombre));
-  const filas = [
-    ["Tipo", reporte.tipo === "perdido" ? "Perdido" : "Encontrado"],
-    ["Categoría", reporte.categoria],
-    ["Descripción", reporte.descripcion],
-    ["Ubicación", reporte.ubicacion],
-    ["Fecha", reporte.fecha],
-    ["Contacto", reporte.contacto || "(sin alias)"],
-    ["Estado", reporte.estado === "devuelto" ? "Devuelto" : "Activo"]
-  ];
-  if (reporte.estado === "devuelto") filas.push(["Fecha de resolución", reporte.fechaResolucion]);
+  agregarFila(detalle, "Tipo", reporte.tipo === "perdido" ? "Perdido" : "Encontrado");
+  agregarFila(detalle, "Categoría", reporte.categoria);
+  agregarFila(detalle, "Descripción", reporte.descripcion);
+  agregarFila(detalle, "Ubicación", reporte.ubicacion);
+  agregarFila(detalle, "Fecha", reporte.fecha);
+  agregarFila(detalle, "Contacto", reporte.contacto || "(sin alias)");
+  if (reporte.tipo === "encontrado") agregarFila(detalle, "Lugar de custodia", reporte.custodia || "(sin dato)");
+  if (esAdministrador) agregarFila(detalle, "Reportado por", reporte.autor);
+  agregarFila(detalle, "Estado", reporte.estado === "devuelto" ? "Devuelto" : "Activo");
+  if (reporte.estado === "devuelto") agregarFila(detalle, "Fecha de resolución", reporte.fechaResolucion);
 
-  filas.forEach(function (fila) {
-    const p = crear("p", "");
-    p.appendChild(crear("strong", "", fila[0] + ": "));
-    p.appendChild(document.createTextNode(fila[1]));
-    detalle.appendChild(p);
-  });
-
-  if (reporte.estado === "activo" && !esAdministrador()) {
-    detalle.appendChild(crear("p", "vacio", "Solo el administrador puede marcar este reporte como devuelto."));
-  }
-  if (reporte.estado === "activo" && esAdministrador()) {
-    const boton = crear("button", "boton", "Marcar devuelto");
-    boton.type = "button";
-    boton.addEventListener("click", function () {
-      const resultado = marcarDevuelto(reporte.id);
-      if (!resultado.ok) {
-        mostrarErrores(resultado.errores);
-        return;
-      }
-      mostrarErrores(["Reporte marcado como devuelto."], true);
-      mostrarLista();
-      mostrarDetalle(reporte.id);
-    });
-    detalle.appendChild(boton);
+  if (reporte.estado === "activo") {
+    if (esAdministrador) {
+      pintarAccionesAdministrador(detalle, reporte);
+    } else {
+      pintarAccionesUsuario(detalle, reporte, sesion.usuario);
+    }
   }
 }
 
-// ===== Datos de ejemplo =====
+// Acciones del Usuario sobre un reporte activo
+function pintarAccionesUsuario(detalle, reporte, usuario) {
+  const acciones = crear("div", "acciones");
 
-// Pide confirmación y vuelve a la semilla (borra lo guardado)
+  if (reporte.tipo === "perdido") {
+    if (reporte.autor === usuario) {
+      acciones.appendChild(crearBoton("Ya lo recuperé", "boton", function () {
+        resolverAccion(marcarDevuelto(reporte.id), "Qué bueno. El reporte quedó como devuelto.");
+      }));
+    }
+    detalle.appendChild(acciones);
+    return;
+  }
+
+  // Objeto encontrado: reclamar o seguir el reclamo
+  const reclamo = reporte.reclamo;
+  const esMio = Boolean(reclamo) && reclamo.usuario === usuario;
+  if (!reclamo || reclamo.estado === "rechazado") {
+    if (esMio) detalle.appendChild(crear("p", "vacio", "Tu reclamo anterior fue rechazado. Puedes volver a intentarlo."));
+    acciones.appendChild(crearBoton("Reclamar este objeto", "boton", function () {
+      resolverAccion(reclamarObjeto(reporte.id), "Reclamo enviado. La oficina lo revisará.");
+    }));
+  } else if (esMio && reclamo.estado === "pendiente") {
+    detalle.appendChild(crear("p", "vacio", "Tu reclamo está pendiente: la oficina debe aprobarlo."));
+  } else if (esMio && reclamo.estado === "aprobado") {
+    detalle.appendChild(crear("p", "", "Tu reclamo fue aprobado. Tu código de verificación es:"));
+    detalle.appendChild(crear("span", "codigo", reclamo.codigo));
+    detalle.appendChild(crear("p", "vacio", "Díselo a la oficina cuando vayas a recoger el objeto."));
+  } else {
+    detalle.appendChild(crear("p", "vacio", "Otra persona ya está reclamando este objeto."));
+  }
+  detalle.appendChild(acciones);
+}
+
+// Acciones del Administrador sobre un reporte activo (nunca muestra el código)
+function pintarAccionesAdministrador(detalle, reporte) {
+  const acciones = crear("div", "acciones");
+
+  if (reporte.tipo === "perdido") {
+    acciones.appendChild(crearBoton("Marcar como recuperado", "boton", function () {
+      resolverAccion(marcarDevuelto(reporte.id), "Reporte marcado como devuelto.");
+    }));
+    detalle.appendChild(acciones);
+    return;
+  }
+
+  const reclamo = reporte.reclamo;
+  if (!reclamo) {
+    detalle.appendChild(crear("p", "vacio", "Nadie ha reclamado este objeto todavía."));
+  } else if (reclamo.estado === "pendiente") {
+    detalle.appendChild(crear("p", "", "Reclamo pendiente de " + reclamo.usuario + "."));
+    acciones.appendChild(crearBoton("Aprobar", "boton", function () {
+      resolverAccion(aprobarReclamo(reporte.id), "Reclamo aprobado. El usuario recibió su código.");
+    }));
+    acciones.appendChild(crearBoton("Rechazar", "boton boton-secundario", function () {
+      resolverAccion(rechazarReclamo(reporte.id), "Reclamo rechazado.");
+    }));
+  } else if (reclamo.estado === "aprobado") {
+    detalle.appendChild(crear("p", "", "Reclamo aprobado para " + reclamo.usuario + ". Pídele su código de verificación para entregar."));
+    const campo = document.createElement("input");
+    campo.type = "text";
+    campo.id = "campo-codigo-entrega";
+    campo.maxLength = 4;
+    campo.placeholder = "Código";
+    campo.setAttribute("aria-label", "Código de verificación");
+    acciones.appendChild(campo);
+    acciones.appendChild(crearBoton("Entregar", "boton", function () {
+      resolverAccion(marcarDevuelto(reporte.id, campo.value), "Objeto entregado. Reporte marcado como devuelto.");
+    }));
+  } else {
+    detalle.appendChild(crear("p", "vacio", "El último reclamo (" + reclamo.usuario + ") fue rechazado."));
+  }
+  detalle.appendChild(acciones);
+}
+
+// ===== Notificaciones =====
+
+// Actualiza el número de la campana (se oculta si es 0)
+function actualizarContador() {
+  const cantidad = contarNotificacionesNuevas();
+  const contador = el("contador-notificaciones");
+  contador.textContent = String(cantidad);
+  contador.hidden = cantidad === 0;
+}
+
+// Pinta el panel (las nuevas resaltadas) y luego las marca como leídas
+function pintarNotificaciones() {
+  const lista = el("lista-notificaciones");
+  lista.innerHTML = "";
+  const notificaciones = listarNotificaciones();
+  notificaciones.forEach(function (n) {
+    const caja = crear("div", "notificacion" + (n.leida ? "" : " nueva"));
+    caja.appendChild(document.createTextNode(n.mensaje));
+    caja.appendChild(crear("small", "", n.fecha));
+    lista.appendChild(caja);
+  });
+  el("vacio-notificaciones").hidden = notificaciones.length > 0;
+  marcarNotificacionesLeidas();
+  actualizarContador();
+}
+
+// Abre o cierra el panel de notificaciones con la campana
+function alPulsarCampana() {
+  const panel = el("panel-notificaciones");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) {
+    pintarNotificaciones();
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+// ===== Datos de ejemplo (solo Administrador) =====
+
+// Pide confirmación y vuelve a la semilla (borra lo guardado, no cierra la sesión)
 function alRestaurarEjemplos() {
   if (!confirm("Esto reemplaza todos los reportes por los datos de ejemplo. ¿Continuar?")) return;
   restaurarEjemplos();
-  limpiarFiltros();
   detalleActual = null;
-  el("detalle").innerHTML = "";
-  el("detalle").appendChild(crear("p", "vacio", "Elige un reporte para ver su detalle."));
+  limpiarFiltros();
+  refrescar();
   mostrarErrores(["Datos de ejemplo restaurados."], true);
 }
 
 // ===== Inicio =====
 
-// Se ejecuta al cargar la página: llena desplegables, conecta eventos, pinta
+// Se ejecuta al cargar la página: llena desplegables, conecta eventos y muestra la pantalla
 function iniciar() {
   llenarSelect(el("campo-categoria"), CATEGORIAS);
   llenarSelect(el("campo-ubicacion"), UBICACIONES);
+  llenarSelect(el("campo-custodia"), CUSTODIAS);
   llenarSelect(el("filtro-categoria"), CATEGORIAS);
   llenarSelect(el("filtro-ubicacion"), UBICACIONES);
 
@@ -331,19 +563,17 @@ function iniciar() {
   el("campo-fecha").max = hoyTexto();
   el("campo-fecha").value = hoyTexto();
 
+  el("form-login").addEventListener("submit", alIniciarSesion);
+  el("btn-cerrar-sesion").addEventListener("click", alCerrarSesion);
+  el("btn-campana").addEventListener("click", alPulsarCampana);
   el("form-reporte").addEventListener("submit", alEnviarFormulario);
-  el("filtro-tipo").addEventListener("change", mostrarLista);
-  el("filtro-categoria").addEventListener("change", mostrarLista);
-  el("filtro-ubicacion").addEventListener("change", mostrarLista);
+  el("filtro-tipo").addEventListener("change", mostrarListas);
+  el("filtro-categoria").addEventListener("change", mostrarListas);
+  el("filtro-ubicacion").addEventListener("change", mostrarListas);
   el("btn-limpiar-filtros").addEventListener("click", limpiarFiltros);
   el("btn-restaurar-ejemplos").addEventListener("click", alRestaurarEjemplos);
-  el("selector-rol").addEventListener("change", function () {
-    rolActual = el("selector-rol").value;
-    aplicarRol();
-  });
-  aplicarRol();
 
-  mostrarLista();
+  refrescar();
 }
 
 document.addEventListener("DOMContentLoaded", iniciar);
