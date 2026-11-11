@@ -233,13 +233,33 @@ function limpiarFiltros() {
   mostrarLista();
 }
 
+// ===== Rol (RF-05) =====
+
+// Rol actual: "usuario" (crea y consulta) o "administrador" (además marca devuelto).
+// No se guarda: al recargar vuelve a "usuario".
+let rolActual = "usuario";
+
+function esAdministrador() {
+  return rolActual === "administrador";
+}
+
+// Aplica el rol: muestra u oculta lo exclusivo del administrador y repinta el detalle
+function aplicarRol() {
+  el("panel-restaurar").hidden = !esAdministrador();
+  if (detalleActual !== null) mostrarDetalle(detalleActual);
+}
+
 // ===== Detalle =====
+
+// Id del reporte que se ve en el detalle (null si ninguno)
+let detalleActual = null;
 
 // Muestra todos los datos de un reporte; si está activo, ofrece "Marcar devuelto"
 function mostrarDetalle(id) {
   const reporte = obtenerReporte(id);
   const detalle = el("detalle");
   detalle.innerHTML = "";
+  detalleActual = reporte ? reporte.id : null;
   if (!reporte) {
     mostrarErrores(["El reporte no existe."]);
     detalle.appendChild(crear("p", "vacio", "Elige un reporte para ver su detalle."));
@@ -265,7 +285,10 @@ function mostrarDetalle(id) {
     detalle.appendChild(p);
   });
 
-  if (reporte.estado === "activo") {
+  if (reporte.estado === "activo" && !esAdministrador()) {
+    detalle.appendChild(crear("p", "vacio", "Solo el administrador puede marcar este reporte como devuelto."));
+  }
+  if (reporte.estado === "activo" && esAdministrador()) {
     const boton = crear("button", "boton", "Marcar devuelto");
     boton.type = "button";
     boton.addEventListener("click", function () {
@@ -289,6 +312,7 @@ function alRestaurarEjemplos() {
   if (!confirm("Esto reemplaza todos los reportes por los datos de ejemplo. ¿Continuar?")) return;
   restaurarEjemplos();
   limpiarFiltros();
+  detalleActual = null;
   el("detalle").innerHTML = "";
   el("detalle").appendChild(crear("p", "vacio", "Elige un reporte para ver su detalle."));
   mostrarErrores(["Datos de ejemplo restaurados."], true);
@@ -313,6 +337,11 @@ function iniciar() {
   el("filtro-ubicacion").addEventListener("change", mostrarLista);
   el("btn-limpiar-filtros").addEventListener("click", limpiarFiltros);
   el("btn-restaurar-ejemplos").addEventListener("click", alRestaurarEjemplos);
+  el("selector-rol").addEventListener("change", function () {
+    rolActual = el("selector-rol").value;
+    aplicarRol();
+  });
+  aplicarRol();
 
   mostrarLista();
 }

@@ -140,3 +140,9 @@ input:focus, select:focus, textarea:focus {
 }
 .pregunta[hidden] { display: none; }
 .pregunta .boton { margin: 4px 4px 0 0; }
+
+/* ===== Selector de rol (en el encabezado) ===== */
+.selector-rol { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; }
+.selector-rol label { margin: 0; }
+.selector-rol select { width: auto; }
+.panel[hidden] { display: none; }

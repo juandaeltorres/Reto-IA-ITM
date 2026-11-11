@@ -12,6 +12,14 @@
   <header class="encabezado">
     <h1>Campus Rescue</h1>
     <p>Objetos perdidos y encontrados del campus</p>
+    <!-- Selector de rol (RF-05): el Administrador marca devuelto -->
+    <div class="selector-rol">
+      <label for="selector-rol">Rol</label>
+      <select id="selector-rol">
+        <option value="usuario">Usuario</option>
+        <option value="administrador">Administrador</option>
+      </select>
+    </div>
   </header>
 
   <main class="contenedor">
@@ -116,7 +124,7 @@
     </section>
 
     <!-- Botón para volver a los datos de ejemplo -->
-    <section class="panel panel-ancho">
+    <section class="panel panel-ancho" id="panel-restaurar" hidden>
       <button type="button" class="boton boton-secundario" id="btn-restaurar-ejemplos">Restaurar datos de ejemplo</button>
     </section>
 
