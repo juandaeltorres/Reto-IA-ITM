@@ -156,6 +156,9 @@ function completarReporte(r) {
   if (!Array.isArray(r.sugeridoA)) {
     r.sugeridoA = [];
   }
+  if (!Array.isArray(r.descartadoPor)) {
+    r.descartadoPor = [];
+  }
   if (r.reclamo === undefined || typeof r.reclamo !== "object") {
     r.reclamo = null;
   }

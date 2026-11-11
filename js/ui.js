@@ -460,7 +460,21 @@ function mostrarDetalle(id) {
     } else {
       pintarAccionesUsuario(detalle, reporte, sesion.usuario);
     }
+  } else {
+    pintarReabrir(detalle, reporte, sesion);
   }
+}
+
+// Reporte devuelto por error: el Administrador (o el dueño de un perdido) puede reabrirlo
+function pintarReabrir(detalle, reporte, sesion) {
+  const esAdministrador = sesion.rol === "administrador";
+  const esMiPerdido = reporte.tipo === "perdido" && reporte.autor === sesion.usuario;
+  if (!esAdministrador && !esMiPerdido) return;
+  const acciones = crear("div", "acciones");
+  acciones.appendChild(crearBoton("Reabrir (se cerró por error)", "boton boton-secundario", function () {
+    resolverAccion(reabrirReporte(reporte.id), "Reporte reabierto. Vuelve a estar activo.");
+  }));
+  detalle.appendChild(acciones);
 }
 
 // Acciones del Usuario sobre un reporte activo
@@ -494,6 +508,10 @@ function pintarAccionesUsuario(detalle, reporte, usuario) {
   } else {
     detalle.appendChild(crear("p", "vacio", "Otra persona ya está reclamando este objeto."));
   }
+  // "No es mío": lo quita de mis coincidencias y, si lo había reclamado, retira el reclamo
+  acciones.appendChild(crearBoton("No es mío", "boton boton-secundario", function () {
+    resolverAccion(descartarCoincidencia(reporte.id), "Listo. Ese objeto ya no aparece en tus coincidencias.");
+  }));
   detalle.appendChild(acciones);
 }
 
@@ -531,6 +549,10 @@ function pintarAccionesAdministrador(detalle, reporte) {
     acciones.appendChild(campo);
     acciones.appendChild(crearBoton("Entregar", "boton", function () {
       resolverAccion(marcarDevuelto(reporte.id, campo.value), "Objeto entregado. Reporte marcado como devuelto.");
+    }));
+    // Si se aprobó por error o el objeto no era de esa persona
+    acciones.appendChild(crearBoton("Cancelar reclamo", "boton boton-secundario", function () {
+      resolverAccion(rechazarReclamo(reporte.id), "Reclamo cancelado. El objeto queda libre.");
     }));
   } else {
     detalle.appendChild(crear("p", "vacio", "El último reclamo (" + reclamo.usuario + ") fue rechazado."));

@@ -24,6 +24,7 @@ Solo dos actores (se quitan portería y "estudiante que encontró"):
 | autor | texto | sí (lo pone `logica.js`) | usuario de la sesión que creó el reporte |
 | estado | texto | sí (lo pone `logica.js`) | `"activo"` o `"devuelto"` |
 | fechaResolucion | texto o `null` | no | fecha de hoy al marcar devuelto |
+| descartadoPor | lista de textos | no (lo pone `logica.js`) | usuarios que dijeron "no es mío" (D-020); `[]` al crear |
 | sugeridoA | lista de textos | no (lo pone `logica.js`) | usuarios a los que la oficina les sugirió este objeto (D-019); `[]` al crear |
 | reclamo | objeto o `null` | no (lo pone `logica.js`) | solo en encontrados: `{ usuario, fecha, estado, codigo }` |
 
@@ -97,7 +98,9 @@ Semilla (ficticia): 8 reportes (5 encontrados de la oficina y 3 perdidos de `mat
 | logica.js | sugerirCoincidencia(idEncontrado, idPerdido) | dos números | Resultado | solo Administrador (D-019). Le avisa al autor del perdido y agrega el encontrado a sus coincidencias (`sugeridoA`). Errores: objeto devuelto o inexistente, perdido no activo, "Ya le avisaste a … sobre este objeto." |
 | logica.js | reclamarObjeto(id) | número | Resultado | solo Usuario; solo encontrados activos; "Ya reclamaste este objeto."; "Otra persona ya está reclamando este objeto." |
 | logica.js | aprobarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente; genera el código |
-| logica.js | rechazarReclamo(id) | número | Resultado | solo Administrador; debe haber reclamo pendiente |
+| logica.js | rechazarReclamo(id) | número | Resultado | solo Administrador; reclamo pendiente, o aprobado para cancelarlo (D-020: anula el código) |
+| logica.js | descartarCoincidencia(id) | número | Resultado | solo Usuario (D-020). "No es mío": lo quita de sus coincidencias; si tenía reclamo vigente, lo retira. Avisa a la oficina |
+| logica.js | reabrirReporte(id) | número | Resultado | reabre un devuelto por error (D-020). Encontrado: solo Administrador, borra el reclamo. Perdido: su autor o el Administrador |
 | logica.js | marcarDevuelto(id, codigo) | número y texto | Resultado | encontrado: solo Administrador, reclamo aprobado y "El código de verificación no coincide."; perdido: sin código |
 | logica.js | listarNotificaciones() | — | lista del usuario en sesión (o de la oficina), de la más nueva a la más vieja | |
 | logica.js | contarNotificacionesNuevas() | — | número de no leídas | para el contador de la campana |

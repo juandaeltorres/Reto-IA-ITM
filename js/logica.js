@@ -303,7 +303,8 @@ function crearReporte(datos) {
     estado: "activo",
     fechaResolucion: null,
     reclamo: null,
-    sugeridoA: []
+    sugeridoA: [],
+    descartadoPor: []
   };
 
   // Primero se guarda; si no hay espacio (foto pesada), no se avisa a nadie.
@@ -426,6 +427,11 @@ function listarCoincidencias(filtros) {
     var coincide = r.estado === "activo" && misCategorias.indexOf(r.categoria) !== -1;
     // También los que la oficina le sugirió a este usuario (sugerirCoincidencia).
     var sugerido = r.estado === "activo" && r.sugeridoA.indexOf(sesion.usuario) !== -1;
+    // Si el usuario dijo "no es mío", no se le vuelve a mostrar (salvo que tenga un reclamo vigente).
+    var vigenteMio = loReclame && (r.reclamo.estado === "pendiente" || r.reclamo.estado === "aprobado");
+    if (r.descartadoPor.indexOf(sesion.usuario) !== -1 && !vigenteMio) {
+      return false;
+    }
     return loReclame || coincide || sugerido;
   });
   return filtrarYOrdenar(coincidencias, filtros);
@@ -464,10 +470,17 @@ function sugerirCoincidencia(idEncontrado, idPerdido) {
   if (texto(perdido.autor) === "") {
     return resultadoError(["Ese reporte no tiene un usuario a quien avisar."]);
   }
-  if (encontrado.sugeridoA.indexOf(perdido.autor) !== -1) {
+  var posDescarte = encontrado.descartadoPor.indexOf(perdido.autor);
+  if (encontrado.sugeridoA.indexOf(perdido.autor) !== -1 && posDescarte === -1) {
     return resultadoError(["Ya le avisaste a " + perdido.autor + " sobre este objeto."]);
   }
-  encontrado.sugeridoA.push(perdido.autor);
+  // Si el usuario lo había descartado ("no es mío"), el aviso nuevo se lo vuelve a mostrar.
+  if (posDescarte !== -1) {
+    encontrado.descartadoPor.splice(posDescarte, 1);
+  }
+  if (encontrado.sugeridoA.indexOf(perdido.autor) === -1) {
+    encontrado.sugeridoA.push(perdido.autor);
+  }
   if (guardar(lista) === false) {
     return resultadoError([ERROR_SIN_ESPACIO]);
   }
@@ -552,13 +565,19 @@ function reclamarObjeto(id) {
     return resultadoError(["Otra persona ya está reclamando este objeto."]);
   }
   r.reclamo = { usuario: sesion.usuario, fecha: hoy(), estado: "pendiente", codigo: null };
+  // Si antes había dicho "no es mío", al reclamar se deshace ese descarte.
+  var posDescarte = r.descartadoPor.indexOf(sesion.usuario);
+  if (posDescarte !== -1) {
+    r.descartadoPor.splice(posDescarte, 1);
+  }
   guardar(lista);
   notificar(PARA_ADMIN, sesion.usuario + " está reclamando: " + r.nombre + ".", r.id);
   return resultadoOk(r);
 }
 
 // Busca un reporte con reclamo pendiente para el administrador. Devuelve { error } o { lista, reporte }.
-function reclamoPendiente(id) {
+// Con incluirAprobado en true también acepta un reclamo ya aprobado (para cancelarlo).
+function reclamoPendiente(id, incluirAprobado) {
   var sesion = obtenerSesion();
   if (sesion === null) {
     return { error: ERROR_SIN_SESION };
@@ -572,7 +591,9 @@ function reclamoPendiente(id) {
     return { error: "El reporte no existe." };
   }
   var r = lista[pos];
-  if (r.reclamo === null || r.reclamo.estado !== "pendiente") {
+  var atendible = r.reclamo !== null && r.estado === "activo" &&
+    (r.reclamo.estado === "pendiente" || (incluirAprobado === true && r.reclamo.estado === "aprobado"));
+  if (!atendible) {
     return { error: "Este objeto no tiene un reclamo pendiente." };
   }
   return { lista: lista, reporte: r };
@@ -594,15 +615,92 @@ function aprobarReclamo(id) {
 }
 
 // El administrador rechaza el reclamo. El objeto se puede volver a reclamar.
+// También sirve para cancelar un reclamo ya aprobado (se aprobó por error o el objeto no era de esa persona):
+// el código deja de servir y el objeto queda libre.
 function rechazarReclamo(id) {
-  var b = reclamoPendiente(id);
+  var b = reclamoPendiente(id, true);
   if (b.error) {
     return resultadoError([b.error]);
   }
   var r = b.reporte;
+  var estabaAprobado = r.reclamo.estado === "aprobado";
   r.reclamo.estado = "rechazado";
+  r.reclamo.codigo = null;
   guardar(b.lista);
-  notificar(r.reclamo.usuario, "Tu reclamo de \"" + r.nombre + "\" fue rechazado por la oficina.", r.id);
+  notificar(r.reclamo.usuario, estabaAprobado
+    ? "La oficina canceló tu reclamo aprobado de \"" + r.nombre + "\". El código ya no sirve."
+    : "Tu reclamo de \"" + r.nombre + "\" fue rechazado por la oficina.", r.id);
+  return resultadoOk(r);
+}
+
+// El usuario dice "no es mío": el objeto deja de aparecer en sus coincidencias.
+// Si tenía un reclamo vigente sobre ese objeto, se retira y el objeto queda libre para otra persona.
+function descartarCoincidencia(id) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
+  if (esAdmin(sesion)) {
+    return resultadoError(["Solo un usuario puede descartar una coincidencia."]);
+  }
+  var lista = cargar();
+  var pos = posicionPorId(lista, id);
+  if (pos === -1) {
+    return resultadoError(["El reporte no existe."]);
+  }
+  var r = lista[pos];
+  if (r.tipo !== "encontrado") {
+    return resultadoError(["Solo se pueden descartar objetos encontrados."]);
+  }
+  if (r.estado === "devuelto") {
+    return resultadoError(["Este objeto ya fue devuelto."]);
+  }
+  var retiraReclamo = r.reclamo !== null && r.reclamo.usuario === sesion.usuario &&
+    (r.reclamo.estado === "pendiente" || r.reclamo.estado === "aprobado");
+  if (retiraReclamo) {
+    r.reclamo = null;
+  }
+  if (r.descartadoPor.indexOf(sesion.usuario) === -1) {
+    r.descartadoPor.push(sesion.usuario);
+  }
+  guardar(lista);
+  notificar(PARA_ADMIN, retiraReclamo
+    ? sesion.usuario + " retiró su reclamo de \"" + r.nombre + "\": indica que no es suyo."
+    : sesion.usuario + " indicó que \"" + r.nombre + "\" no es suyo.", r.id);
+  return resultadoOk(r);
+}
+
+// Reabre un reporte que se marcó como devuelto por error.
+// Encontrado: solo el administrador; se borra el reclamo y el objeto vuelve a estar disponible.
+// Perdido: su autor o el administrador.
+function reabrirReporte(id) {
+  var sesion = obtenerSesion();
+  if (sesion === null) {
+    return resultadoError([ERROR_SIN_SESION]);
+  }
+  var lista = cargar();
+  var pos = posicionPorId(lista, id);
+  if (pos === -1) {
+    return resultadoError(["El reporte no existe."]);
+  }
+  var r = lista[pos];
+  if (r.estado !== "devuelto") {
+    return resultadoError(["El reporte no está devuelto."]);
+  }
+  if (r.tipo === "encontrado" && !esAdmin(sesion)) {
+    return resultadoError(["Solo el administrador puede reabrir un objeto entregado."]);
+  }
+  if (r.tipo === "perdido" && !esAdmin(sesion) && r.autor !== sesion.usuario) {
+    return resultadoError(["Solo puedes reabrir tus propios reportes."]);
+  }
+  var reclamaba = r.reclamo !== null ? r.reclamo.usuario : "";
+  r.estado = "activo";
+  r.fechaResolucion = null;
+  r.reclamo = null;
+  guardar(lista);
+  if (r.tipo === "encontrado") {
+    notificar(reclamaba, "La oficina reabrió \"" + r.nombre + "\": la entrega se había registrado por error.", r.id);
+  }
   return resultadoOk(r);
 }
 
