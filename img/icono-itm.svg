@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícono de la pestaña: letras ITM en blanco sobre el azul institucional -->
+  <rect width="64" height="64" rx="12" fill="#003762"/>
+  <g fill="#ffffff">
+    <!-- I -->
+    <rect x="7" y="20" width="7" height="24"/>
+    <!-- T -->
+    <rect x="17" y="20" width="18" height="6.5"/>
+    <rect x="22.5" y="20" width="7" height="24"/>
+    <!-- M -->
+    <path d="M38 44V20h6.5l4 11 4-11H59v24h-6V31.5L50 40h-3l-3-8.500V44z"/>
+  </g>
+</svg>

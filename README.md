@@ -61,6 +61,7 @@ Los campos vacíos, nombres o descripciones fuera de rango, fechas futuras, valo
 index.html         pantallas (login, Usuario, Administrador)
 css/estilos.css    estilos con la identidad del ITM
 img/logo-itm.png   logo
+img/icono-itm.svg  ícono de la pestaña del navegador
 js/fotos-ejemplo.js fotos de los datos de ejemplo
 js/datos.js        guardado en localStorage y datos de ejemplo
 js/logica.js       reglas, validaciones, reclamos, coincidencias y notificaciones
