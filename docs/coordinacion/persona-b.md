@@ -1,24 +1,13 @@
 # Coordinación · Persona B (Sara)
 > Solo la Persona B edita este archivo. `/avance` lo actualiza.
 
-- **Estado:** TRABAJANDO
-- **Actualizado:** 2026-11-11 08:50
-- **Uso de sesión (%):** 8
-- **Fase actual:** F1 Análisis y ruta
-- **Trabajando en:** `docs/01` lista; plan de tiempos propuesto abajo.
-- **Archivos que estoy tocando:** `docs/01-ALCANCE-REQUISITOS.md`
-- **Terminé:** `docs/01` completo (Campus Rescue, prioridades M/S/C, flujo de demo).
-- **Sigue:** esperar a que A copie el plan de tiempos a `docs/05` y dé las órdenes de F2.
+- **Estado:** LIBRE
+- **Actualizado:** 2026-11-11 08:58
+- **Uso de sesión (%):** 13 actual · 17 semanal (quedan 2 restablecimientos)
+- **Fase actual:** F1 Análisis y ruta (mi parte terminada)
+- **Trabajando en:** nada; sincronizada con el plan de tiempos y D-008 de A.
+- **Archivos que estoy tocando:** ninguno
+- **Terminé:** `docs/01` completo (Campus Rescue, M/S/C, flujo de demo); propuse el plan de tiempos.
+- **Sigue:** esperar el cierre de F1 y la orden de F2 (dirige B) en `docs/05`.
 - **Documentos compartidos que cambié:** `docs/01`
-- **Necesito de la otra persona:** que A registre la ruta (opción A como base + lo S por orden) en `docs/04` y copie el plan de tiempos.
-
-## Propuesta de plan de tiempos (para que A lo copie a `docs/05`)
-| Fase | Inicio | Fin |
-|---|---|---|
-| F1 | — | 08:55 |
-| F2 | 08:55 | 09:10 |
-| F3 | 09:10 | 10:30 |
-| F4 | 10:30 | 10:50 |
-| F5 | 10:50 | 11:25 |
-| F6 | 11:25 | 11:40 |
-| Colchón | 11:40 | 12:00 |
+- **Necesito de la otra persona:** nada por ahora.
