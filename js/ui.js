@@ -43,7 +43,8 @@ function hoyTexto() {
 }
 
 // Campos del formulario: nombre en los datos -> sufijo del id
-const CAMPOS = ["tipo", "nombre", "categoria", "descripcion", "ubicacion", "fecha", "contacto", "custodia"];
+// "telefono" va antes que "contacto" para que su mensaje caiga en su propio campo
+const CAMPOS = ["tipo", "nombre", "categoria", "descripcion", "ubicacion", "fecha", "telefono", "contacto", "custodia"];
 
 // Id del reporte que se ve en el detalle (null si ninguno)
 let detalleActual = null;
@@ -412,6 +413,7 @@ function mostrarDetalle(id) {
   agregarFila(detalle, "Ubicación", reporte.ubicacion);
   agregarFila(detalle, "Fecha", reporte.fecha);
   agregarFila(detalle, "Contacto", reporte.contacto || "(sin alias)");
+  if (reporte.telefono) agregarFila(detalle, "Teléfono", reporte.telefono);
   if (reporte.tipo === "encontrado") agregarFila(detalle, "Lugar de custodia", reporte.custodia || "(sin dato)");
   if (esAdministrador) agregarFila(detalle, "Reportado por", reporte.autor);
   agregarFila(detalle, "Estado", reporte.estado === "devuelto" ? "Devuelto" : "Activo");
@@ -572,6 +574,12 @@ function iniciar() {
   el("filtro-ubicacion").addEventListener("change", mostrarListas);
   el("btn-limpiar-filtros").addEventListener("click", limpiarFiltros);
   el("btn-restaurar-ejemplos").addEventListener("click", alRestaurarEjemplos);
+
+  // Si otra pestaña cambia los datos, esta se repinta sola (no si el Administrador escribe un código)
+  window.addEventListener("storage", function () {
+    if (document.activeElement && document.activeElement.id === "campo-codigo-entrega") return;
+    refrescar();
+  });
 
   refrescar();
 }
