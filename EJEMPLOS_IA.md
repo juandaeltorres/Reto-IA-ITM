@@ -17,3 +17,9 @@
 - **Cómo lo probamos:** el PC no tenía Node, así que el agente armó una página con 76 pruebas y la ejecutó en Edge sin ventana, con el localStorage real. Casos: reporte válido, campos vacíos, textos muy largos, valores fuera de lista, fecha inválida o futura, posible duplicado, marcar devuelto dos veces y datos guardados dañados.
 - **Resultado:** 75 pasaron y 1 falló: si lo guardado tenía elementos basura (`[null, 5, "x"]`), aparecían en la lista. Se corrigió en `cargar()` para descartarlos y, al repetir, pasaron las 76.
 - **Pendiente:** falta probarlo con la pantalla real y recargando la página a mano (Fase 4).
+
+### Verificación 2: la pantalla (`js/ui.js`) con los módulos reales
+- **Qué revisamos:** que `ui.js` funcione con `datos.js` y `logica.js` reales: formulario, validaciones, duplicados, filtros, detalle, marcar devuelto y datos al recargar.
+- **Cómo lo probamos:** una copia de `index.html` con un script que escribe en los campos, envía el formulario y hace clic en los botones, en Edge sin ventana y con localStorage real. Para la recarga se cerró y se volvió a abrir Edge con el mismo perfil.
+- **Resultado:** 50 pruebas pasaron (campos vacíos, nombre de 2 y de 61 caracteres, fecha futura, valores fuera de lista, HTML en el nombre, los tres botones del duplicado, recarga y JSON dañado). La primera ejecución falló porque la prueba corría antes de que `ui.js` llenara los desplegables; se corrigió la prueba, no la app.
+- **Pendiente:** el aspecto visual a 360 px y el uso real con mouse y teclado se revisan a mano.
