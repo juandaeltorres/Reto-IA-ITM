@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Temporal Octopus</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <!-- Encabezado con el nombre de la app -->
+  <header class="encabezado">
+    <h1>Campus Rescue</h1>
+    <p>Objetos perdidos y encontrados del campus</p>
+  </header>
+
+  <main class="contenedor">
+
+    <!-- Avisos y errores generales (ui.js escribe aquí) -->
+    <div id="avisos" role="alert"></div>
+
+    <!-- Formulario para crear un reporte -->
+    <section class="panel" aria-labelledby="titulo-form">
+      <h2 id="titulo-form">Nuevo reporte</h2>
+      <form id="form-reporte" novalidate>
+
+        <div class="campo">
+          <label for="campo-tipo">Tipo</label>
+          <select id="campo-tipo" name="tipo">
+            <option value="perdido">Perdido</option>
+            <option value="encontrado">Encontrado</option>
+          </select>
+          <p class="error-campo" id="error-tipo"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-nombre">Nombre del objeto</label>
+          <input type="text" id="campo-nombre" name="nombre" maxlength="60">
+          <p class="error-campo" id="error-nombre"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-categoria">Categoría</label>
+          <!-- Las opciones las llena ui.js con CATEGORIAS -->
+          <select id="campo-categoria" name="categoria"></select>
+          <p class="error-campo" id="error-categoria"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-descripcion">Descripción</label>
+          <textarea id="campo-descripcion" name="descripcion" rows="3" maxlength="300"></textarea>
+          <p class="error-campo" id="error-descripcion"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-ubicacion">Ubicación</label>
+          <!-- Las opciones las llena ui.js con UBICACIONES -->
+          <select id="campo-ubicacion" name="ubicacion"></select>
+          <p class="error-campo" id="error-ubicacion"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-fecha">Fecha</label>
+          <input type="date" id="campo-fecha" name="fecha">
+          <p class="error-campo" id="error-fecha"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-contacto">Alias de contacto (opcional)</label>
+          <input type="text" id="campo-contacto" name="contacto" maxlength="40">
+          <p class="error-campo" id="error-contacto"></p>
+        </div>
+
+        <button type="submit" class="boton">Guardar reporte</button>
+      </form>
+    </section>
+
+    <!-- Filtros de la lista -->
+    <section class="panel" aria-labelledby="titulo-filtros">
+      <h2 id="titulo-filtros">Filtros</h2>
+      <div class="campo">
+        <label for="filtro-tipo">Tipo</label>
+        <select id="filtro-tipo">
+          <option value="">Todos</option>
+          <option value="perdido">Perdido</option>
+          <option value="encontrado">Encontrado</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-categoria">Categoría</label>
+        <!-- ui.js agrega las categorías después de "Todas" -->
+        <select id="filtro-categoria"><option value="">Todas</option></select>
+      </div>
+      <div class="campo">
+        <label for="filtro-ubicacion">Ubicación</label>
+        <!-- ui.js agrega las ubicaciones después de "Todas" -->
+        <select id="filtro-ubicacion"><option value="">Todas</option></select>
+      </div>
+      <button type="button" class="boton boton-secundario" id="btn-limpiar-filtros">Limpiar filtros</button>
+    </section>
+
+    <!-- Lista de reportes activos -->
+    <section class="panel" aria-labelledby="titulo-activos">
+      <h2 id="titulo-activos">Reportes activos</h2>
+      <div id="lista-activos" class="lista"></div>
+      <p id="vacio-activos" class="vacio" hidden>No hay reportes activos con esos filtros.</p>
+    </section>
+
+    <!-- Lista de reportes resueltos (devueltos) -->
+    <section class="panel" aria-labelledby="titulo-resueltos">
+      <h2 id="titulo-resueltos">Reportes resueltos</h2>
+      <div id="lista-resueltos" class="lista"></div>
+      <p id="vacio-resueltos" class="vacio" hidden>No hay reportes resueltos con esos filtros.</p>
+    </section>
+
+    <!-- Detalle del reporte elegido (ui.js lo llena) -->
+    <section class="panel panel-ancho" aria-labelledby="titulo-detalle">
+      <h2 id="titulo-detalle">Detalle del reporte</h2>
+      <div id="detalle"><p class="vacio">Elige un reporte para ver su detalle.</p></div>
+    </section>
+
+  </main>
+
+  <!-- Módulos en este orden: datos, lógica, interfaz -->
+  <script src="js/datos.js"></script>
+  <script src="js/logica.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

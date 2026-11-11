@@ -1,0 +1,123 @@
+/* ===== Colores y medidas (cambiar aquí cambia toda la app) ===== */
+:root {
+  --color-fondo: #f3f6fb;
+  --color-panel: #ffffff;
+  --color-texto: #1f2937;
+  --color-suave: #6b7280;
+  --color-principal: #1d4ed8;
+  --color-borde: #d1d5db;
+  --color-error: #c62828;
+  --color-error-fondo: #fdecea;
+  --color-resuelto: #9ca3af;
+  --radio: 8px;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.4;
+}
+
+/* ===== Encabezado ===== */
+.encabezado {
+  background: var(--color-principal);
+  color: #fff;
+  padding: 16px;
+  text-align: center;
+}
+.encabezado h1 { margin: 0; font-size: 1.6rem; }
+.encabezado p { margin: 4px 0 0; font-size: 0.9rem; }
+
+/* ===== Contenedor: una columna en celular, dos en pantalla ancha ===== */
+.contenedor {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 800px) {
+  .contenedor { grid-template-columns: 1fr 1fr; align-items: start; }
+  #avisos, .panel-ancho { grid-column: 1 / -1; }
+}
+
+/* ===== Avisos generales (rojo; se oculta si está vacío) ===== */
+#avisos:empty { display: none; }
+#avisos {
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  padding: 10px 12px;
+  border-radius: var(--radio);
+}
+
+/* ===== Paneles ===== */
+.panel {
+  background: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 14px;
+}
+.panel h2 { margin: 0 0 10px; font-size: 1.15rem; }
+
+/* ===== Formulario y filtros ===== */
+.campo { margin-bottom: 10px; }
+label { display: block; font-weight: bold; font-size: 0.9rem; margin-bottom: 3px; }
+input, select, textarea {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  background: #fff;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--color-principal);
+  border-color: var(--color-principal);
+}
+/* Mensaje de error junto a cada campo (en rojo; se oculta si está vacío) */
+.error-campo { margin: 3px 0 0; font-size: 0.85rem; color: var(--color-error); }
+.error-campo:empty { display: none; }
+/* Campo con error: borde rojo (ui.js agrega esta clase) */
+.campo-invalido { border-color: var(--color-error); }
+
+/* ===== Botones ===== */
+.boton {
+  background: var(--color-principal);
+  color: #fff;
+  border: 1px solid var(--color-principal);
+  padding: 10px 16px;
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.boton:hover { opacity: 0.9; }
+.boton-secundario { background: #fff; color: var(--color-principal); }
+
+/* ===== Listas y tarjetas ===== */
+.lista { display: grid; gap: 8px; }
+.tarjeta {
+  border: 1px solid var(--color-borde);
+  border-left: 5px solid var(--color-principal);
+  border-radius: 6px;
+  padding: 10px;
+  cursor: pointer;
+}
+.tarjeta h3 { margin: 0 0 4px; font-size: 1rem; }
+.tarjeta p { margin: 2px 0; font-size: 0.88rem; color: var(--color-suave); }
+/* Etiqueta de tipo: perdido / encontrado */
+.etiqueta { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; background: #e0e7ff; }
+/* Resueltos: atenuados para distinguirlos de los activos */
+.tarjeta.resuelta {
+  opacity: 0.6;
+  background: #f3f4f6;
+  border-left-color: var(--color-resuelto);
+}
+.vacio { color: var(--color-suave); font-style: italic; margin: 0; }
+
+/* ===== Detalle ===== */
+#detalle p { margin: 4px 0; }
