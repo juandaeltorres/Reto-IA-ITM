@@ -8,8 +8,10 @@
 ## Colores
 | Uso | Hex | Variable CSS |
 |---|---|---|
-| Primario | #1d4ed8 | `--color-principal` |
-| Secundario | #f9a825 | `--color-secundario` |
+| Primario (azul del logo ITM) | #003762 | `--color-principal` |
+| Primario oscuro (hover y bordes) | #00243f | `--color-principal-oscuro` |
+| Acento (gris del logo ITM) | #c8c9c8 | `--color-acento` |
+| Aviso (solo duplicado y notificación nueva) | #f9a825 | `--color-secundario` |
 | Fondo | #f3f6fb | `--color-fondo` |
 | Texto | #1f2937 | `--color-texto` |
 | Éxito | #2e7d32 | `--color-exito` |
@@ -19,9 +21,9 @@
 - Fuentes del sistema (sin descargas): "Segoe UI", Roboto, Arial.
 
 ## Logo
-- Emoji 🎒 (una mochila, el objeto de la demo) junto al nombre.
+- Logo del ITM (`img/logo-itm.png`) a la izquierda del nombre, sobre encabezado blanco. Contraste: blanco sobre #003762 = 12,2:1; texto oscuro sobre #c8c9c8 = 8,7:1 (nunca texto blanco sobre el gris).
 
 ## Reglas de interfaz
 - Botones: azul primario para la acción principal; blanco con borde azul para las secundarias (Limpiar filtros, Cancelar, Restaurar).
-- Mensajes de error: en rojo, junto al campo y en un aviso arriba; el éxito va en verde y la pregunta de duplicado en amarillo.
-- Reportes resueltos: atenuados en gris para distinguirlos de los activos.
+- Mensajes de error: en rojo (#c62828, fuera de la paleta del ITM), junto al campo y en un aviso arriba; el éxito va en verde y la pregunta de duplicado en amarillo.
+- Reportes resueltos: atenuados (opacidad 0,7, contraste 5,2:1) en gris para distinguirlos de los activos.
