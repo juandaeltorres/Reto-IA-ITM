@@ -4,7 +4,7 @@
 | Fase | Dirige | Min | Modo | Persona A | Persona B | Entregable | Criterio de salida | Estado |
 |---|---|---|---|---|---|---|---|---|
 | F1 Análisis y ruta | A | 55 | PARALELO POR DOCUMENTOS (primero ambos leen el reto 5 min) | llena 00 y, al recibir las opciones de B, decide la ruta en 04 | llena 01 (opciones de solución, alcance y requisitos) y propone en `persona-b.md` el plan de tiempos de F2 a F6 | 00 y 01 completos; ruta decidida en 04; plan de tiempos copiado a esta hoja por A | reto entendido, MVP acordado, requisitos priorizados y F2 a F6 con hora de inicio y fin | HECHA 09:02 (pendiente menor: A pega el texto del reto en 00) |
-| F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | EN CURSO desde 09:03 (PARALELO) |
+| F2 Diseño | B | 15 | PARALELO | modelo de datos y contrato (03) | flujo de pantallas y esqueleto HTML/CSS | 03 congelado; esqueleto de pantalla | contrato congelado y aceptado por ambos | HECHA 09:27 |
 | F3 Construcción | A | 75 | PARALELO | `datos.js` y `logica.js` | `index.html`, `estilos.css` y `ui.js` | cada módulo funciona por separado | cada módulo pasa sus pruebas con datos simulados | pendiente |
 | F4 Integración | B | 20 | UN SOLO PC (B integra; A no modifica archivos del proyecto) | prueba en su pantalla y anota los errores en su archivo de coordinación | une los módulos | flujo principal de punta a punta | la demo básica corre y los datos sobreviven a recargar | pendiente |
 | F5 Verificación y pulido | A | 30 | PARALELO | pruebas de lógica y datos; corrige lo suyo | pruebas de UI y errores de entrada; corrige lo suyo | lista de pruebas pasadas; `/ejemplo` completos | los 3 ejemplos registrados y errores comunes cubiertos | pendiente |
@@ -36,7 +36,7 @@ Si al iniciar una fase vamos más de 10 min atrasados, el director propone qué 
 | Cierre de | Uso de sesión A (%) | Uso de sesión B (%) | Decisión |
 |---|---|---|---|
 | F1 | 31 | 13 | Diferencia de 18 puntos (menos de 20): reparto sin cambios. Hay 2 restablecimientos; por ahora no se limita el uso. |
-| F2 | | | |
+| F2 | 43 | 15 | Diferencia de 28 puntos (20 o más): lo pesado de F3 (`ui.js`, la interfaz) va a B, que tiene menos uso. Semanal: A 16, B 17. |
 | F3 | | | |
 | F4 | | | |
 | F5 | | | |
@@ -45,3 +45,4 @@ Regla: si una persona lleva 20 puntos o más que la otra, la tarea más pesada d
 
 ## Bitácora de cierres
 - 2026-11-11 09:02 F1 cerrada, 7 min después del plan (08:55). Notas: 01 completo, ruta en D-007, tiempos en D-008 y en el plan. Queda pendiente pegar el texto del reto en 00 (A). Sigue F2, dirige B: `/director inicio F2`.
+- 2026-11-11 09:27 F2 cerrada, 17 min después del plan (09:10). Notas: `docs/03` congelado (D-010, D-011); esqueleto `index.html` y `css/estilos.css` listo, sin probar en navegador. F3 conserva su fin a las 10:25 (58 min): solo requisitos M. Sigue F3, dirige A: `/director inicio F3`.
