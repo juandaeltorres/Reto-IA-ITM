@@ -8,7 +8,7 @@ Es HTML + CSS + JavaScript puro, sin frameworks ni servidor. Los datos viven en 
 
 1. Descarga o clona el repositorio:
    ```
-   git clone https://github.com/tojuanchot-bit/Reto-IA-ITM.git
+   git clone https://github.com/juandaeltorres/Reto-IA-ITM.git
    ```
 2. Abre `index.html` con **doble clic** (Edge, Chrome o Firefox).
 
